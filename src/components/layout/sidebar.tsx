@@ -16,6 +16,8 @@ interface SidebarProps {
   collapsed: boolean;
   /** Omitted on small screens, where the rail cannot be expanded. */
   onToggle?: () => void;
+  /** On a phone the sidebar is a drawer over the page; this says whether it is open. */
+  drawer?: { open: boolean; onClose: () => void };
 }
 
 const itemClass =
@@ -33,7 +35,7 @@ function LogoTile() {
   );
 }
 
-export function Sidebar({ collapsed, onToggle }: SidebarProps) {
+export function Sidebar({ collapsed, onToggle, drawer }: SidebarProps) {
   const pathname = usePathname();
   const user = useCurrentUser();
   const logout = useLogout();
@@ -42,9 +44,24 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
   return (
     <aside
+      inert={drawer && !drawer.open}
+      onKeyDown={drawer ? (event) => event.key === "Escape" && drawer.onClose() : undefined}
+      onClick={
+        drawer
+          ? (event) => {
+              // Following a link closes the drawer; the page behind it changes.
+              if ((event.target as HTMLElement).closest("a")) drawer.onClose();
+            }
+          : undefined
+      }
       className={cn(
-        "fixed inset-y-0 left-0 z-30 bg-sidebar transition-[width] print:hidden",
-        collapsed ? "w-18" : "w-60"
+        "fixed inset-y-0 left-0 z-40 bg-sidebar print:hidden",
+        drawer
+          ? cn(
+              "w-64 max-w-[85vw] shadow-paper-raised transition-transform",
+              !drawer.open && "-translate-x-full"
+            )
+          : cn("transition-[width]", collapsed ? "w-18" : "w-60")
       )}
     >
       <nav aria-label="Main" className="grid h-full grid-cols-1 grid-rows-[auto_1fr_auto]">
@@ -72,7 +89,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
             <button
               type="button"
               onClick={onToggle}
-              aria-label="Collapse sidebar"
+              aria-label={drawer ? "Close menu" : "Collapse sidebar"}
               className="flex size-8 shrink-0 items-center justify-center rounded-lg text-nav-muted transition-colors hover:bg-white/8 hover:text-white"
             >
               <PanelLeftClose className="size-5" />
