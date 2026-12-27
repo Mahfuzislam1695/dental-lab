@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { EmailVerificationBanner } from "@/features/auth/components/email-verification-banner";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="flex h-9 shrink-0 items-center justify-end print:hidden">
           <NotificationBell />
         </header>
+        <EmailVerificationBanner />
         <main className="min-w-0 flex-1">{children}</main>
       </div>
     </div>

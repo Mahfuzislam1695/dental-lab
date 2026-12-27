@@ -19,6 +19,7 @@ import { signupSchema, type SignupInput } from "../schemas";
 import { AuthField } from "./auth-field";
 import { LabTypeChoice } from "./lab-type-choice";
 import { PlanChoice } from "./plan-choice";
+import { TermsCheckbox } from "./terms-checkbox";
 
 function isPlanId(value: string | null): value is PlanId {
   return PLAN_IDS.some((id) => id === value);
@@ -39,6 +40,7 @@ export function SignupForm() {
       planId: DEFAULT_PLAN_ID,
       password: "",
       confirmPassword: "",
+      acceptTerms: false,
     },
   });
   const {
@@ -144,6 +146,8 @@ export function SignupForm() {
             {...register("confirmPassword")}
           />
         </AuthField>
+
+        <TermsCheckbox registration={register("acceptTerms")} error={errors.acceptTerms?.message} />
 
         <div className="mt-10 flex items-center justify-center">
           <GradientButton type="submit" loading={signup.isPending}>

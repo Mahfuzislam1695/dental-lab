@@ -40,7 +40,12 @@ export function ForgotPasswordForm() {
         <p role="status" className="text-center text-sm text-ink">
           If an account uses this address, a reset link has been sent.
         </p>
-        {requestReset.data && <DemoInbox mail={requestReset.data} />}
+        {requestReset.data && (
+          <DemoInbox
+            mail={{ to: requestReset.data.to, path: requestReset.data.resetPath }}
+            linkLabel="Choose a new password"
+          />
+        )}
         <p className="mt-6 text-center text-sm">
           <button
             type="button"

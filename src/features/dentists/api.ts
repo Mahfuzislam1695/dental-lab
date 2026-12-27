@@ -72,3 +72,15 @@ export async function updateDentist(id: string, input: DentistInput): Promise<De
     return dentist;
   });
 }
+
+/** Removes a dentist for good. A dentist named on orders stays. */
+export async function deleteDentist(id: string): Promise<void> {
+  await latency();
+  updateDb((db) => {
+    const dentist = findDentist(db, requireCurrentUser(db), id);
+    if (db.orders.some((order) => order.dentistId === id)) {
+      throw new ApiError("IN_USE", "A dentist with orders cannot be deleted");
+    }
+    db.dentists = db.dentists.filter((candidate) => candidate !== dentist);
+  });
+}

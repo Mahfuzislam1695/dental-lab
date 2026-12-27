@@ -1,3 +1,5 @@
+import type { NotificationType } from "./notification";
+
 export const USER_ROLES = [
   "admin",
   "employee",
@@ -18,8 +20,12 @@ export const TOOTH_NUMBERING_SYSTEMS = ["fdi", "universal", "palmer"] as const;
 
 export type ToothNumbering = (typeof TOOTH_NUMBERING_SYSTEMS)[number];
 
+/** Which kinds of order notification a user wants; each is on unless switched off. */
+export type NotificationPreferences = Record<NotificationType, boolean>;
+
 export interface UserPreferences {
   toothNumbering: ToothNumbering;
+  notifications: NotificationPreferences;
 }
 
 /**
@@ -43,6 +49,18 @@ export interface User {
   failedLogins: number;
   /** Sign-in is refused until this moment after too many wrong passwords. */
   lockedUntil: string | null;
+  /** True once the owner has confirmed the email address with the link sent to it. */
+  emailVerified: boolean;
+  /** When the terms of service and privacy policy were accepted; `null` for accounts never asked. */
+  termsAcceptedAt: string | null;
+  /** True while an invited account has not chosen its password yet; it cannot sign in. */
+  invitationPending: boolean;
+  /** True when sign-in also asks for a code from an authenticator app. */
+  mfaEnabled: boolean;
+  /** Shared secret of the authenticator app, base32. Never leaves the data layer. */
+  mfaSecret: string | null;
+  /** Secret offered during set-up, kept until the first code proves the app has it. */
+  mfaPendingSecret: string | null;
   preferences: UserPreferences;
   /** `_id` of the admin account that created this employee. */
   createId?: string;
@@ -58,4 +76,7 @@ export interface User {
 }
 
 /** A user record without its credentials and sign-in bookkeeping, safe to hand to the UI. */
-export type PublicUser = Omit<User, "password" | "failedLogins" | "lockedUntil">;
+export type PublicUser = Omit<
+  User,
+  "password" | "failedLogins" | "lockedUntil" | "mfaSecret" | "mfaPendingSecret"
+>;

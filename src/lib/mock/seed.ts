@@ -1,5 +1,6 @@
 import { addDays } from "date-fns";
 
+import { PLANS } from "@/config/plans";
 import { toDateKey } from "@/lib/format";
 import { newAccountDefaults } from "@/lib/mock/accounts";
 import type { Database } from "@/lib/mock/db";
@@ -82,7 +83,14 @@ function seedId(prefix: string, value: number | string): string {
 
 function seedUsers(now: number): User[] {
   const createdAt = new Date(now - 120 * DAY_MS).toISOString();
-  const base = { ...newAccountDefaults(true), password: DEFAULT_PASSWORD, createdAt };
+  // The demo accounts are finished accounts: address confirmed and terms accepted.
+  const base = {
+    ...newAccountDefaults(false),
+    emailVerified: true,
+    termsAcceptedAt: createdAt,
+    password: DEFAULT_PASSWORD,
+    createdAt,
+  };
   const address = {
     country: "USA",
     stateName: "California",
@@ -487,7 +495,11 @@ const SUBSCRIPTION_SEEDS: { labId: string; planId: PlanId }[] = [
 
 const PRO_MONTHLY_PRICE = 4_900;
 
-function seedBilling(now: number): { subscriptions: Subscription[]; invoices: Invoice[] } {
+function seedBilling(now: number): {
+  subscriptions: Subscription[];
+  invoices: Invoice[];
+  paymentMethods: Database["paymentMethods"];
+} {
   const today = new Date(now);
   const periodStart = new Date(today.getFullYear(), today.getMonth(), 1).toISOString();
   const periodEnd = new Date(
@@ -499,10 +511,12 @@ function seedBilling(now: number): { subscriptions: Subscription[]; invoices: In
     59
   ).toISOString();
 
-  const subscriptions = SUBSCRIPTION_SEEDS.map(({ labId, planId }, index) => ({
+  const subscriptions: Subscription[] = SUBSCRIPTION_SEEDS.map(({ labId, planId }, index) => ({
     _id: seedId("65c2", index + 1),
     labId,
     planId,
+    status: "active",
+    pastDueSince: null,
     startedAt: new Date(now - 120 * DAY_MS).toISOString(),
     currentPeriodStart: periodStart,
     currentPeriodEnd: periodEnd,
@@ -522,10 +536,26 @@ function seedBilling(now: number): { subscriptions: Subscription[]; invoices: In
       createdAt: periodStart,
     }));
 
-  return { subscriptions, invoices };
+  // Labs on a paid plan have the card they paid with on file.
+  const paymentMethods = invoices.map((invoice) => ({
+    labId: invoice.labId,
+    brand: "Visa",
+    last4: invoice.last4,
+    expMonth: 12,
+    expYear: 2034,
+    updatedAt: periodStart,
+    declines: false,
+  }));
+
+  return { subscriptions, invoices, paymentMethods };
 }
 
-const SETTINGS: Settings = { autoCompleteHours: 72, rushFeePercent: 25, currency: "USD" };
+const SETTINGS: Settings = {
+  autoCompleteHours: 72,
+  rushFeePercent: 25,
+  remakeWindowDays: 30,
+  currency: "USD",
+};
 
 /** What the seeded orders are for. `arch` entries are ordered once per arch. */
 type OrderKind = "crown" | "bridge" | "implant" | "veneer" | "nightGuard";
@@ -909,6 +939,8 @@ function seedOrders(
       completedAt,
       cancelledAt,
       cancelReason: status === "CANCELLED" ? "Ordered twice by mistake." : "",
+      remakeOf: null,
+      remakeReason: "",
       serviceDetails,
       crownAndBridged: withDetails
         ? serviceDetails.map((service, index) => crownDetail(index, service))
@@ -994,7 +1026,7 @@ export function createSeed(): Database {
     dentists,
     specifications
   );
-  const { subscriptions, invoices } = seedBilling(now);
+  const { subscriptions, invoices, paymentMethods } = seedBilling(now);
 
   return {
     users,
@@ -1009,6 +1041,13 @@ export function createSeed(): Database {
     subscriptions,
     invoices,
     resetTokens: [],
+    invitations: [],
+    emailTokens: [],
+    sessions: [],
+    auditLogs: [],
+    plans: PLANS.map((plan) => ({ ...plan })),
+    paymentMethods,
+    contactMessages: [],
     newsletter: [],
     settings: SETTINGS,
     counters: {

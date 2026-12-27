@@ -1,10 +1,12 @@
 import { assertOrderAllowed } from "@/features/billing/limits";
-import { pickServiceLab } from "@/features/labs/api";
+import { getServiceLabCapacity, pickServiceLab } from "@/features/labs/api";
 import {
   getAllowedStatuses,
   getAutoCompleteAt,
+  isOpenStatus,
 } from "@/features/order-details/status/order-status";
 import { ApiError } from "@/lib/api-error";
+import { recordAudit } from "@/lib/mock/audit";
 import { readDb, updateDb, type Database } from "@/lib/mock/db";
 import { requireCurrentUser } from "@/lib/mock/guards";
 import { createId } from "@/lib/mock/id";
@@ -37,12 +39,18 @@ import {
   cancelOrderSchema,
   orderDraftSchema,
   payoutStatusSchema,
+  reassignOrderSchema,
+  remakeSchema,
   updateOrderDetailsSchema,
+  updateOrderRequestSchema,
   updateOrderStatusSchema,
   type CancelOrderInput,
   type OrderDraft,
+  type ReassignOrderInput,
+  type RemakeInput,
   type ServiceDraft,
   type UpdateOrderDetailsInput,
+  type UpdateOrderRequestInput,
   type UpdateOrderStatusInput,
 } from "./schemas";
 
@@ -166,7 +174,10 @@ export async function listPayoutOrders(): Promise<Order[]> {
   return db.orders.filter((order) => order.status === "COMPLETED");
 }
 
-/** An order's activity log, oldest first. Payout entries are for platform staff only. */
+/**
+ * An order's activity log, oldest first. Payout entries are for platform staff
+ * only, and so is the note of a reassignment, which names the service labs.
+ */
 export async function listOrderEvents(orderId: number): Promise<OrderEvent[]> {
   await latency();
   const db = readOrdersDb();
@@ -175,6 +186,11 @@ export async function listOrderEvents(orderId: number): Promise<OrderEvent[]> {
   return db.orderEvents
     .filter((event) => event.orderId === orderId)
     .filter((event) => event.type !== "payout_updated" || isPlatformRole(user.userRole))
+    .map((event) =>
+      event.type === "reassigned" && !isPlatformRole(user.userRole)
+        ? { ...event, note: undefined }
+        : event
+    )
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
@@ -345,6 +361,8 @@ export function insertOrder(
     completedAt: null,
     cancelledAt: null,
     cancelReason: "",
+    remakeOf: null,
+    remakeReason: "",
     serviceDetails,
     crownAndBridged: draft.crownAndBridged,
     dentalImplant: draft.dentalImplant,
@@ -449,7 +467,18 @@ export async function updateOrderDetails(
   });
 }
 
-/** Cancels an order: the payment is refunded and the order stays on record as cancelled. */
+/** Who may cancel an order in its current status: see `cancelOrder`. */
+export function canCancelOrder(role: User["userRole"], status: Order["status"]): boolean {
+  if (isPlatformRole(role)) return status !== "COMPLETED" && status !== "CANCELLED";
+  // The client lab may take its order back as long as nobody has started working on it.
+  return isClientRole(role) && status === "ASSIGNED";
+}
+
+/**
+ * Cancels an order: the payment is refunded in full and the order stays on
+ * record as cancelled. Platform staff may cancel until the order is completed;
+ * the client lab only before the service lab has started.
+ */
 export async function cancelOrder(orderId: number, input: CancelOrderInput): Promise<Order> {
   await latency(600);
   const { reason } = cancelOrderSchema.parse(input);
@@ -457,10 +486,15 @@ export async function cancelOrder(orderId: number, input: CancelOrderInput): Pro
   return updateDb((db) => {
     completeDueOrders(db, new Date());
     const user = requireCurrentUser(db);
-    if (!isPlatformRole(user.userRole)) throw UNAUTHORIZED();
+    if (isServiceRole(user.userRole)) throw UNAUTHORIZED();
     const order = findVisibleOrder(db, user, orderId);
-    if (order.status === "COMPLETED" || order.status === "CANCELLED") {
-      throw new ApiError("INVALID_TRANSITION", `A ${order.status} order cannot be cancelled`);
+    if (!canCancelOrder(user.userRole, order.status)) {
+      throw new ApiError(
+        "INVALID_TRANSITION",
+        isPlatformRole(user.userRole)
+          ? `A ${order.status} order cannot be cancelled`
+          : "The lab has started working on this order; ask the platform to cancel it"
+      );
     }
 
     const previous = order.status;
@@ -470,11 +504,14 @@ export async function cancelOrder(orderId: number, input: CancelOrderInput): Pro
     order.cancelReason = reason;
     order.deliveredAt = null;
     order.updatedAt = now;
-    order.paymentInfo = {
-      ...order.paymentInfo,
-      refundId: `re_mock_${createId()}`,
-      refundedAt: now,
-    };
+    // A free remake was never charged, so there is nothing to refund.
+    if (order.paymentInfo.amount > 0) {
+      order.paymentInfo = {
+        ...order.paymentInfo,
+        refundId: `re_mock_${createId()}`,
+        refundedAt: now,
+      };
+    }
     recordEvent(db, order, "cancelled", user, {
       fromStatus: previous,
       toStatus: "CANCELLED",
@@ -485,7 +522,14 @@ export async function cancelOrder(orderId: number, input: CancelOrderInput): Pro
       title: `Order #${order.orderId} was cancelled`,
       body: "The order was cancelled and the payment refunded.",
     });
-    return order;
+    recordAudit(
+      db,
+      user,
+      "order.cancelled",
+      { type: "order", id: String(order.orderId) },
+      `Cancelled order #${order.orderId}`
+    );
+    return toVisibleOrder(order, user);
   });
 }
 
@@ -504,6 +548,254 @@ export async function setPayoutStatus(orderId: number, status: PayoutStatus): Pr
     }
     order.payout = { status: next, paidAt: next === "paid" ? new Date().toISOString() : null };
     recordEvent(db, order, "payout_updated", user, { note: next });
+    recordAudit(
+      db,
+      user,
+      "order.payout_updated",
+      { type: "order", id: String(order.orderId) },
+      `Marked the payout of order #${order.orderId} as ${next}`
+    );
     return order;
+  });
+}
+
+/**
+ * Changes what the client lab asked for, as long as the service lab has not
+ * started: comments, due date, shipping method and attached files. The
+ * services and teeth stay, because the order was paid for them.
+ */
+export async function updateOrderRequest(
+  orderId: number,
+  input: UpdateOrderRequestInput
+): Promise<Order> {
+  await latency();
+  const data = updateOrderRequestSchema.parse(input);
+  return updateDb((db) => {
+    completeDueOrders(db, new Date());
+    const user = requireCurrentUser(db);
+    if (!canPlaceOrders(user.userRole)) throw UNAUTHORIZED();
+    const order = findVisibleOrder(db, user, orderId);
+    if (order.status !== "ASSIGNED") {
+      throw new ApiError(
+        "INVALID_TRANSITION",
+        "The request can only be changed before the lab starts working"
+      );
+    }
+    if (data.dueDate !== order.dueDate) {
+      const turnaround = getTurnaroundDays(
+        order.serviceDetails.map((service) => service.productId),
+        db.products,
+        order.priority
+      );
+      if (data.dueDate < getEarliestDueDate(turnaround, new Date())) {
+        throw new ApiError("VALIDATION", "The due date is earlier than the lab can deliver");
+      }
+    }
+
+    order.prescriptionComments = data.prescriptionComments;
+    order.dueDate = data.dueDate;
+    order.shipping = { ...order.shipping, method: data.shippingMethod };
+    order.files = data.files;
+    order.updatedAt = new Date().toISOString();
+    recordEvent(db, order, "details_updated", user);
+    return toVisibleOrder(order, user);
+  });
+}
+
+/**
+ * Gives an open order to another service lab. The new lab starts from the
+ * beginning, so the order goes back to assigned. Platform staff only.
+ */
+export async function reassignOrder(orderId: number, input: ReassignOrderInput): Promise<Order> {
+  await latency();
+  const { serviceLabId } = reassignOrderSchema.parse(input);
+  return updateDb((db) => {
+    completeDueOrders(db, new Date());
+    const user = requireCurrentUser(db);
+    if (!isPlatformRole(user.userRole)) throw UNAUTHORIZED();
+    const order = findVisibleOrder(db, user, orderId);
+    if (!isOpenStatus(order.status)) {
+      throw new ApiError("INVALID_TRANSITION", `A ${order.status} order cannot be reassigned`);
+    }
+    if (serviceLabId === order.serviceId) {
+      throw new ApiError("VALIDATION", "The order is already assigned to this lab");
+    }
+    const target = getServiceLabCapacity(db, serviceLabId);
+    if (!target) throw new ApiError("VALIDATION", "This is not an active service lab");
+    if (target.availableCapacity <= 0) {
+      throw new ApiError("NO_CAPACITY", "This service lab has no capacity for another order");
+    }
+
+    const previousStatus = order.status;
+    const previousLab = db.users.find((candidate) => candidate._id === order.serviceId);
+    const now = new Date().toISOString();
+    order.serviceId = serviceLabId;
+    order.status = "ASSIGNED";
+    order.deliveredAt = null;
+    order.shipping = { ...order.shipping, carrier: "", trackingNumber: "", shippedAt: null };
+    order.updatedAt = now;
+
+    const note = `${previousLab?.firstName ?? "Unknown lab"} → ${target.name}`;
+    recordEvent(db, order, "reassigned", user, {
+      fromStatus: previousStatus,
+      toStatus: "ASSIGNED",
+      note,
+    });
+    notifyOrderParties(db, order, user._id, {
+      type: "order_created",
+      title: `Order #${order.orderId} was reassigned`,
+      body: `The order is due on ${order.dueDate} and starts again as assigned.`,
+    });
+    recordAudit(
+      db,
+      user,
+      "order.reassigned",
+      { type: "order", id: String(order.orderId) },
+      `Reassigned order #${order.orderId}: ${note}`
+    );
+    return order;
+  });
+}
+
+/** When the client lab may still ask for a free remake of a completed order. */
+export function getRemakeDeadline(
+  order: Pick<Order, "completedAt">,
+  remakeWindowDays: number
+): Date | null {
+  if (!order.completedAt || remakeWindowDays <= 0) return null;
+  return new Date(new Date(order.completedAt).getTime() + remakeWindowDays * 24 * 60 * 60 * 1000);
+}
+
+/** The remake of an order that is still alive, if there is one. */
+function findRemake(db: Database, orderId: number): Order | undefined {
+  return db.orders.find((order) => order.remakeOf === orderId && order.status !== "CANCELLED");
+}
+
+/**
+ * Whether a free remake can be requested for an order right now: it is
+ * completed, was not a remake itself, has no remake yet, and the remake period
+ * the platform set has not run out.
+ */
+export function canRequestRemake(db: Database, order: Order, now: Date): boolean {
+  const deadline = getRemakeDeadline(order, db.settings.remakeWindowDays);
+  return (
+    order.status === "COMPLETED" &&
+    order.remakeOf === null &&
+    deadline !== null &&
+    now <= deadline &&
+    !findRemake(db, order.orderId)
+  );
+}
+
+/** What the order page needs to offer, or point to, a remake. */
+export interface RemakeInfo {
+  /** True when the signed-in user can request a free remake right now. */
+  canRequest: boolean;
+  /** Until when a remake can be requested; `null` when remakes do not apply to the order. */
+  deadline: string | null;
+  /** Order number of the remake that was made of this order, if any. */
+  remakeOrderId: number | null;
+}
+
+export async function getRemakeInfo(orderId: number): Promise<RemakeInfo> {
+  await latency(150);
+  const db = readOrdersDb();
+  const user = requireCurrentUser(db);
+  const order = findVisibleOrder(db, user, orderId);
+  const deadline =
+    order.remakeOf === null ? getRemakeDeadline(order, db.settings.remakeWindowDays) : null;
+  return {
+    canRequest: canPlaceOrders(user.userRole) && canRequestRemake(db, order, new Date()),
+    deadline: deadline?.toISOString() ?? null,
+    remakeOrderId: findRemake(db, orderId)?.orderId ?? null,
+  };
+}
+
+/**
+ * Orders a free remake of completed work that turned out faulty. The remake is
+ * a new order for the same services, files and patient, linked to the original
+ * and given to the lab that made it. It costs nothing and does not count
+ * towards the plan's monthly orders.
+ */
+export async function requestRemake(orderId: number, input: RemakeInput): Promise<Order> {
+  await latency(600);
+  const { reason } = remakeSchema.parse(input);
+  return updateDb((db) => {
+    const today = new Date();
+    completeDueOrders(db, today);
+    const user = requireCurrentUser(db);
+    if (!canPlaceOrders(user.userRole)) throw UNAUTHORIZED();
+    const original = findVisibleOrder(db, user, orderId);
+    if (!canRequestRemake(db, original, today)) {
+      throw new ApiError("INVALID_TRANSITION", "A remake cannot be requested for this order");
+    }
+
+    // The lab that made the work remakes it, unless it has left the platform.
+    const maker = getServiceLabCapacity(db, original.serviceId);
+    const serviceId = maker ? original.serviceId : pickServiceLab(db).serviceLabId;
+    if (!serviceId) {
+      throw new ApiError("NO_CAPACITY", "No service lab is available for the remake");
+    }
+
+    const now = today.toISOString();
+    const turnaround = getTurnaroundDays(
+      original.serviceDetails.map((service) => service.productId),
+      db.products,
+      "standard"
+    );
+    const remake: Order = {
+      ...structuredClone(original),
+      _id: createId(),
+      orderId: db.counters.orderId++,
+      status: "ASSIGNED",
+      createdAt: now,
+      updatedAt: now,
+      userId: user._id,
+      userName: user.userRole,
+      serviceId,
+      dueDate: getEarliestDueDate(turnaround, today),
+      priority: "standard",
+      shipping: { ...original.shipping, carrier: "", trackingNumber: "", shippedAt: null },
+      paymentInfo: {
+        subtotal: 0,
+        rushFee: 0,
+        amount: 0,
+        currency: original.paymentInfo.currency,
+        email: original.paymentInfo.email,
+        last4: "",
+        transactionId: "",
+        paidAt: now,
+        refundId: null,
+        refundedAt: null,
+      },
+      payout: { status: "unpaid", paidAt: null },
+      deliveredAt: null,
+      completedAt: null,
+      cancelledAt: null,
+      cancelReason: "",
+      remakeOf: original.orderId,
+      remakeReason: reason,
+      serviceDetails: original.serviceDetails.map((service) => ({ ...service, unitPrice: 0 })),
+    };
+    db.orders.push(remake);
+
+    recordEvent(db, original, "remake_created", user, { note: `Remade as #${remake.orderId}` });
+    recordEvent(db, remake, "created", user, {
+      toStatus: "ASSIGNED",
+      note: `Remake of #${original.orderId}`,
+    });
+    notifyOrderParties(db, remake, user._id, {
+      type: "order_created",
+      title: `Remake order #${remake.orderId}`,
+      body: `A free remake of order #${original.orderId} is due on ${remake.dueDate}.`,
+    });
+    recordAudit(
+      db,
+      user,
+      "order.remake_created",
+      { type: "order", id: String(remake.orderId) },
+      `Requested remake #${remake.orderId} of order #${original.orderId}`
+    );
+    return toVisibleOrder(remake, user);
   });
 }

@@ -1,17 +1,19 @@
 import { ApiError } from "@/lib/api-error";
+import { recordAudit } from "@/lib/mock/audit";
 import { readDb, updateDb, type Database } from "@/lib/mock/db";
 import { requireCurrentUser } from "@/lib/mock/guards";
 import { createId } from "@/lib/mock/id";
 import { latency } from "@/lib/mock/latency";
 import { toCents } from "@/lib/format";
 import type { Product } from "@/types/product";
+import type { User } from "@/types/user";
 
 import { productSchema, type ProductInput } from "./schemas";
 
-function requirePlatformAdmin(db: Database): void {
-  if (requireCurrentUser(db).userRole !== "admin") {
-    throw new ApiError("UNAUTHORIZED", "You are not authorized");
-  }
+function requirePlatformAdmin(db: Database): User {
+  const me = requireCurrentUser(db);
+  if (me.userRole !== "admin") throw new ApiError("UNAUTHORIZED", "You are not authorized");
+  return me;
 }
 
 /** `Night guard` → `night-guard`: the stable key of a new product. */
@@ -54,7 +56,7 @@ export async function createProduct(input: ProductInput): Promise<Product> {
   await latency();
   const data = productSchema.parse(input);
   return updateDb((db) => {
-    requirePlatformAdmin(db);
+    const me = requirePlatformAdmin(db);
     if (isNameTaken(db, data.name)) {
       throw new ApiError("DUPLICATE_KEY", "A service with this name already exists");
     }
@@ -65,6 +67,13 @@ export async function createProduct(input: ProductInput): Promise<Product> {
       createdAt: new Date().toISOString(),
     };
     db.products.push(product);
+    recordAudit(
+      db,
+      me,
+      "product.created",
+      { type: "product", id: product._id },
+      `Added the service ${product.name}`
+    );
     return product;
   });
 }
@@ -74,13 +83,47 @@ export async function updateProduct(id: string, input: ProductInput): Promise<Pr
   await latency();
   const data = productSchema.parse(input);
   return updateDb((db) => {
-    requirePlatformAdmin(db);
+    const me = requirePlatformAdmin(db);
     const product = db.products.find((candidate) => candidate._id === id);
     if (!product) throw new ApiError("NOT_FOUND", "Service not found");
     if (isNameTaken(db, data.name, id)) {
       throw new ApiError("DUPLICATE_KEY", "A service with this name already exists");
     }
     Object.assign(product, toProductFields(data));
+    recordAudit(
+      db,
+      me,
+      "product.updated",
+      { type: "product", id: product._id },
+      `Updated the service ${product.name}`
+    );
     return product;
+  });
+}
+
+/**
+ * Removes a service for good. One that was ever ordered stays, because orders
+ * refer to it; switch it off instead so it can no longer be ordered.
+ */
+export async function deleteProduct(id: string): Promise<void> {
+  await latency();
+  updateDb((db) => {
+    const me = requirePlatformAdmin(db);
+    const product = db.products.find((candidate) => candidate._id === id);
+    if (!product) throw new ApiError("NOT_FOUND", "Service not found");
+    const ordered = db.orders.some((order) =>
+      order.serviceDetails.some((service) => service.productId === id)
+    );
+    if (ordered) {
+      throw new ApiError("IN_USE", "A service that was ordered can only be switched off");
+    }
+    db.products = db.products.filter((candidate) => candidate !== product);
+    recordAudit(
+      db,
+      me,
+      "product.deleted",
+      { type: "product", id },
+      `Deleted the service ${product.name}`
+    );
   });
 }

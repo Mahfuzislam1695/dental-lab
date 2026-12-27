@@ -7,6 +7,7 @@ import {
   House,
   Ratio,
   Receipt,
+  ScrollText,
   Settings,
   Stethoscope,
   Users,
@@ -43,6 +44,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/payout", label: "Payout", icon: CreditCard, roles: ["admin"] },
   { href: "/billing", label: "Billing", icon: Receipt, roles: ["clientAdmin", "serviceAdmin"] },
   { href: "/settings", label: "Settings", icon: Settings, roles: ["admin"] },
+  { href: "/audit-log", label: "Audit Log", icon: ScrollText, roles: ["admin"] },
 ];
 
 export function getNavItems(role: UserRole): NavItem[] {

@@ -9,13 +9,11 @@ import { toast } from "sonner";
 import { AddressFields } from "@/components/shared/address-fields";
 import { fieldA11y, FormField, FormSectionTitle } from "@/components/shared/form-field";
 import { FormActions, FormColumns } from "@/components/shared/form-layout";
+import { InvitationDialog } from "@/components/shared/invitation-dialog";
 import { ProfileFields } from "@/components/shared/profile-fields";
 import { SolidButton } from "@/components/shared/solid-button";
-import {
-  TemporaryPasswordDialog,
-  type TemporaryAccount,
-} from "@/components/shared/temporary-password-dialog";
 import { UnderlineSelect } from "@/components/shared/underline-controls";
+import type { DemoMail } from "@/lib/mock/accounts";
 import { isApiError } from "@/lib/api-error";
 
 import { useCreateLabMutation } from "../queries";
@@ -25,7 +23,7 @@ import { LabCapacityField } from "./lab-fields";
 export function AddLabForm() {
   const router = useRouter();
   const createLab = useCreateLabMutation();
-  const [created, setCreated] = useState<TemporaryAccount | null>(null);
+  const [created, setCreated] = useState<DemoMail | null>(null);
 
   const form = useForm<CreateLabInput>({
     resolver: zodResolver(createLabSchema),
@@ -50,9 +48,8 @@ export function AddLabForm() {
 
   const onSubmit = (values: CreateLabInput) => {
     createLab.mutate(values, {
-      // The list opens once the temporary password has been noted.
-      onSuccess: ({ account, temporaryPassword }) =>
-        setCreated({ emailAddress: account.emailAddress, temporaryPassword }),
+      // The list opens once the invitation has been noted.
+      onSuccess: ({ invitation }) => setCreated(invitation),
       onError: (error) =>
         toast.error(
           isApiError(error, "DUPLICATE_EMAIL") ? "Lab Email already exist" : "Couldn't add the Lab"
@@ -91,9 +88,9 @@ export function AddLabForm() {
         </FormActions>
       </form>
       {created && (
-        <TemporaryPasswordDialog
-          key={created.temporaryPassword}
-          account={created}
+        <InvitationDialog
+          key={created.path}
+          invitation={created}
           onDone={() => router.push("/lab")}
         />
       )}

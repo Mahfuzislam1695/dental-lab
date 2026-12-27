@@ -5,13 +5,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { DeleteRecordButton } from "@/components/shared/delete-record-button";
 import { FormActions } from "@/components/shared/form-layout";
 import { SolidButton } from "@/components/shared/solid-button";
 import { isApiError } from "@/lib/api-error";
 import { fromCents } from "@/lib/format";
 import type { Product } from "@/types/product";
 
-import { useUpdateProductMutation } from "../queries";
+import { useDeleteProductMutation, useUpdateProductMutation } from "../queries";
 import { productSchema, type ProductInput } from "../schemas";
 import { ProductFields } from "./product-fields";
 
@@ -19,6 +20,7 @@ import { ProductFields } from "./product-fields";
 export function UpdateProductForm({ product }: { product: Product }) {
   const router = useRouter();
   const updateProduct = useUpdateProductMutation(product._id);
+  const deleteProduct = useDeleteProductMutation();
 
   const form = useForm<ProductInput>({
     resolver: zodResolver(productSchema),
@@ -56,6 +58,15 @@ export function UpdateProductForm({ product }: { product: Product }) {
           <SolidButton type="submit" loading={updateProduct.isPending}>
             Update Service
           </SolidButton>
+          <DeleteRecordButton
+            label="Delete service"
+            question="Delete this service?"
+            description="The service is removed from the catalogue. A service that was ordered before cannot be deleted; switch it to inactive instead."
+            onDelete={() => deleteProduct.mutateAsync(product._id)}
+            successMessage="Successfully deleted the Service"
+            inUseMessage="This service was ordered before. Set it to inactive instead."
+            redirectTo="/price"
+          />
         </FormActions>
       </form>
     </FormProvider>

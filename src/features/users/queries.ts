@@ -7,9 +7,11 @@ import { queryKeys } from "@/lib/query-keys";
 import {
   changePassword,
   createEmployee,
+  deleteEmployee,
   getEmployee,
   listEmployees,
   updateEmployee,
+  updateNotificationPreferences,
   updateProfile,
 } from "./api";
 import type { UpdateEmployeeInput } from "./schemas";
@@ -57,6 +59,28 @@ export function useChangePasswordMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: changePassword,
+    onSuccess: (user) => {
+      queryClient.setQueryData(queryKeys.profile, user);
+    },
+  });
+}
+
+export function useDeleteEmployeeMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteEmployee,
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["employees"] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.billing }),
+      ]),
+  });
+}
+
+export function useUpdateNotificationPreferencesMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateNotificationPreferences,
     onSuccess: (user) => {
       queryClient.setQueryData(queryKeys.profile, user);
     },

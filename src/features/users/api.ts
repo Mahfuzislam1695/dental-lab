@@ -1,24 +1,26 @@
 import { assertSeatAvailable } from "@/features/billing/limits";
 import { ApiError } from "@/lib/api-error";
-import {
-  generateTemporaryPassword,
-  newAccountDefaults,
-  type CreatedAccount,
-} from "@/lib/mock/accounts";
+import { newAccountDefaults, type CreatedAccount } from "@/lib/mock/accounts";
+import { recordAudit } from "@/lib/mock/audit";
 import { readDb, updateDb } from "@/lib/mock/db";
 import { findUserOrThrow, isEmailTaken, requireCurrentUser, toPublicUser } from "@/lib/mock/guards";
 import { createId } from "@/lib/mock/id";
+import { createInvitation, removeAccountTraces } from "@/lib/mock/invitations";
 import { latency } from "@/lib/mock/latency";
-import { getCreatableEmployeeRole, isPlatformRole } from "@/lib/roles";
+import { closeSessions } from "@/lib/mock/sessions";
+import { getCreatableEmployeeRole, isPlatformRole, ROLE_LABELS } from "@/lib/roles";
+import { getSessionToken } from "@/lib/session";
 import type { PublicUser, User } from "@/types/user";
 
 import {
   changePasswordSchema,
   createEmployeeSchema,
+  notificationPreferencesSchema,
   updateEmployeeSchema,
   updateProfileSchema,
   type ChangePasswordInput,
   type CreateEmployeeInput,
+  type NotificationPreferencesInput,
   type UpdateEmployeeInput,
   type UpdateProfileInput,
 } from "./schemas";
@@ -42,8 +44,8 @@ export async function getEmployee(id: string): Promise<PublicUser> {
 }
 
 /**
- * Creates an employee under the signed-in admin. The account gets a temporary
- * password, returned once, that has to be replaced at the first sign-in.
+ * Creates an employee under the signed-in admin. The account has no password:
+ * its owner chooses one through the invitation that is sent to the address.
  */
 export async function createEmployee(
   input: CreateEmployeeInput
@@ -60,18 +62,24 @@ export async function createEmployee(
     }
     assertSeatAvailable(db, me);
 
-    const temporaryPassword = generateTemporaryPassword();
     const user: User = {
       ...data,
-      ...newAccountDefaults(false),
+      ...newAccountDefaults(true),
       _id: createId(),
       userId: db.counters.userId++,
-      password: temporaryPassword,
+      password: "",
       createId: me._id,
       createdAt: new Date().toISOString(),
     };
     db.users.push(user);
-    return { account: toPublicUser(user), temporaryPassword };
+    recordAudit(
+      db,
+      me,
+      "user.invited",
+      { type: "user", id: user._id },
+      `Invited ${user.emailAddress} as ${ROLE_LABELS[user.userRole]}`
+    );
+    return { account: toPublicUser(user), invitation: createInvitation(db, user) };
   });
 }
 
@@ -89,7 +97,36 @@ export async function updateEmployee(id: string, input: UpdateEmployeeInput): Pr
     const mayChangeRole = me.userRole === "admin" && isPlatformRole(data.userRole);
     const userRole = mayChangeRole ? data.userRole : user.userRole;
     Object.assign(user, { ...data, userRole });
+    recordAudit(
+      db,
+      me,
+      "user.updated",
+      { type: "user", id: user._id },
+      `Updated ${user.emailAddress} (${user.status === "ACTIVE" ? "active" : "inactive"})`
+    );
     return toPublicUser(user);
+  });
+}
+
+/**
+ * Removes an employee of the signed-in admin for good. Orders and messages the
+ * employee wrote stay; they keep the role the employee had.
+ */
+export async function deleteEmployee(id: string): Promise<void> {
+  await latency();
+  updateDb((db) => {
+    const me = requireCurrentUser(db);
+    const user = findUserOrThrow(db, id);
+    if (user.createId !== me._id) throw new ApiError("NOT_FOUND", "User not found");
+    db.users = db.users.filter((candidate) => candidate._id !== id);
+    removeAccountTraces(db, id);
+    recordAudit(
+      db,
+      me,
+      "user.deleted",
+      { type: "user", id },
+      `Deleted ${user.emailAddress} (${ROLE_LABELS[user.userRole]})`
+    );
   });
 }
 
@@ -103,6 +140,10 @@ export async function updateProfile(input: UpdateProfileInput): Promise<PublicUs
       throw new ApiError("DUPLICATE_EMAIL", "Email address already exist");
     }
     const { country, stateName, city, zipCode, toothNumbering, ...profile } = data;
+    // A new address has to be confirmed again before it is trusted for payments.
+    if (profile.emailAddress.toLowerCase() !== me.emailAddress.toLowerCase()) {
+      me.emailVerified = false;
+    }
     Object.assign(me, profile);
     me.preferences = { ...me.preferences, toothNumbering };
     // Employees have no address of their own; they belong to their lab.
@@ -121,6 +162,28 @@ export async function changePassword(input: ChangePasswordInput): Promise<Public
     }
     me.password = data.newPassword;
     me.mustChangePassword = false;
+    // Whoever else was signed in with the old password is signed out.
+    closeSessions(db, me._id, getSessionToken());
+    recordAudit(
+      db,
+      me,
+      "auth.password_changed",
+      { type: "user", id: me._id },
+      "Changed the password"
+    );
+    return toPublicUser(me);
+  });
+}
+
+/** Chooses which kinds of order notification the signed-in user receives. */
+export async function updateNotificationPreferences(
+  input: NotificationPreferencesInput
+): Promise<PublicUser> {
+  await latency();
+  const notifications = notificationPreferencesSchema.parse(input);
+  return updateDb((db) => {
+    const me = requireCurrentUser(db);
+    me.preferences = { ...me.preferences, notifications };
     return toPublicUser(me);
   });
 }

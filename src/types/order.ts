@@ -158,6 +158,10 @@ export interface Shipping {
   shippedAt: string | null;
 }
 
+/** Result of the malware scan every upload goes through before it can be opened. */
+export const FILE_SCAN_STATUSES = ["pending", "clean", "rejected"] as const;
+export type FileScanStatus = (typeof FILE_SCAN_STATUSES)[number];
+
 export const FILE_KINDS = ["prescription", "scan", "photo", "other"] as const;
 
 export type FileKind = (typeof FILE_KINDS)[number];
@@ -174,6 +178,8 @@ export interface OrderFile {
   kind: FileKind;
   /** Set for files served from a fixed address instead of file storage. */
   url?: string;
+  /** Scan result; absent on files stored before scanning existed, which count as clean. */
+  scan?: FileScanStatus;
 }
 
 export interface Order {
@@ -211,6 +217,10 @@ export interface Order {
   completedAt: string | null;
   cancelledAt: string | null;
   cancelReason: string;
+  /** Order number of the order this one remakes free of charge; `null` for a normal order. */
+  remakeOf: number | null;
+  /** Why the remake was asked for; empty for a normal order. */
+  remakeReason: string;
   serviceDetails: ServiceDetail[];
   crownAndBridged: CrownBridgeDetail[];
   dentalImplant: DentalImplantDetail[];

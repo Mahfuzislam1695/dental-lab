@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib/query-keys";
 
-import { createLab, getLab, listLabs, updateLab, updateOwnLab } from "./api";
+import { createLab, deleteLab, getLab, listLabs, updateLab, updateOwnLab } from "./api";
 import type { UpdateLabInput } from "./schemas";
 
 export function useLabsQuery(options?: { enabled?: boolean }) {
@@ -43,5 +43,13 @@ export function useUpdateOwnLabMutation() {
         queryClient.invalidateQueries({ queryKey: queryKeys.profile }),
         queryClient.invalidateQueries({ queryKey: queryKeys.labs }),
       ]),
+  });
+}
+
+export function useDeleteLabMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteLab,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.labs }),
   });
 }

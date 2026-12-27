@@ -5,12 +5,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { DeleteRecordButton } from "@/components/shared/delete-record-button";
 import { FormActions, FormColumns } from "@/components/shared/form-layout";
 import { SolidButton } from "@/components/shared/solid-button";
 import { isApiError } from "@/lib/api-error";
 import type { Dentist } from "@/types/dentist";
 
-import { useUpdateDentistMutation } from "../queries";
+import { useDeleteDentistMutation, useUpdateDentistMutation } from "../queries";
 import { dentistSchema, type DentistInput } from "../schemas";
 import { DentistFields } from "./dentist-fields";
 
@@ -18,6 +19,7 @@ import { DentistFields } from "./dentist-fields";
 export function UpdateDentistForm({ dentist }: { dentist: Dentist }) {
   const router = useRouter();
   const updateDentist = useUpdateDentistMutation(dentist._id);
+  const deleteDentist = useDeleteDentistMutation();
 
   const form = useForm<DentistInput>({
     resolver: zodResolver(dentistSchema),
@@ -55,6 +57,15 @@ export function UpdateDentistForm({ dentist }: { dentist: Dentist }) {
           <SolidButton type="submit" loading={updateDentist.isPending}>
             Update dentist
           </SolidButton>
+          <DeleteRecordButton
+            label="Delete dentist"
+            question="Delete this dentist?"
+            description="The dentist is removed from your records. Dentists named on orders cannot be deleted."
+            onDelete={() => deleteDentist.mutateAsync(dentist._id)}
+            successMessage="Successfully deleted the Dentist"
+            inUseMessage="This dentist is named on orders and cannot be deleted"
+            redirectTo="/dentists"
+          />
         </FormActions>
       </form>
     </FormProvider>

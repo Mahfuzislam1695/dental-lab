@@ -17,6 +17,7 @@ const wholeNumber = (label: string, min: number, max: number) =>
 export const settingsSchema = z.object({
   autoCompleteHours: wholeNumber("Auto-complete period", 1, 720),
   rushFeePercent: wholeNumber("Rush fee", 0, 200),
+  remakeWindowDays: wholeNumber("Remake period", 0, 365),
   currency: z.enum(CURRENCIES),
 });
 

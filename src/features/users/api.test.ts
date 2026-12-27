@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { getProfile } from "@/features/auth/api";
 import { DEFAULT_PASSWORD } from "@/lib/mock/seed";
-import { ACCOUNTS, expectApiError, signInAs } from "@/test/helpers";
+import {
+  acceptInvitationOf,
+  ACCOUNTS,
+  expectApiError,
+  INVITEE_PASSWORD,
+  signInAs,
+} from "@/test/helpers";
 import type { UserRole } from "@/types/user";
 
 import { changePassword, createEmployee, getEmployee, listEmployees, updateEmployee } from "./api";
@@ -37,34 +43,41 @@ describe("createEmployee", () => {
     expect(await getEmployee(account._id)).toEqual(account);
   });
 
-  it("returns a temporary password that has to be changed", async () => {
+  it("returns an invitation instead of a password", async () => {
     await signInAs(ACCOUNTS.clientAdmin);
 
-    const { account, temporaryPassword } = await createEmployee(employeeInput("clientEmployee"));
+    const { account, invitation } = await createEmployee(employeeInput("clientEmployee"));
 
-    expect(temporaryPassword).toMatch(/^[A-Za-z0-9]{12}$/);
-    expect(account.mustChangePassword).toBe(true);
+    expect(invitation.to).toBe(account.emailAddress);
+    expect(invitation.path).toMatch(/^\/accept-invitation\?token=[0-9a-f]{48}$/);
+    expect(account.invitationPending).toBe(true);
     expect(account).not.toHaveProperty("password");
   });
 
-  it("gives every employee another temporary password", async () => {
+  it("gives every employee another invitation", async () => {
     await signInAs(ACCOUNTS.clientAdmin);
 
     const first = await createEmployee(employeeInput("clientEmployee", "one"));
     const second = await createEmployee(employeeInput("clientEmployee", "two"));
 
-    expect(second.temporaryPassword).not.toBe(first.temporaryPassword);
+    expect(second.invitation.path).not.toBe(first.invitation.path);
   });
 
-  it("lets the employee sign in with the temporary password", async () => {
+  it("lets the employee sign in only once the invitation is accepted", async () => {
     await signInAs(ACCOUNTS.clientAdmin);
-    const { account, temporaryPassword } = await createEmployee(employeeInput("clientEmployee"));
+    const created = await createEmployee(employeeInput("clientEmployee"));
+    const { emailAddress } = created.account;
 
-    const employee = await signInAs(account.emailAddress, temporaryPassword);
+    await expectApiError(signInAs(emailAddress, DEFAULT_PASSWORD), "WRONG_PASSWORD");
 
-    expect(employee._id).toBe(account._id);
-    expect(employee.mustChangePassword).toBe(true);
-    await expectApiError(signInAs(account.emailAddress, DEFAULT_PASSWORD), "WRONG_PASSWORD");
+    const employee = await acceptInvitationOf(created);
+    expect(employee).toMatchObject({
+      _id: created.account._id,
+      invitationPending: false,
+      emailVerified: true,
+    });
+    expect((await getProfile())._id).toBe(employee._id);
+    await expect(signInAs(emailAddress, INVITEE_PASSWORD)).resolves.toBeDefined();
   });
 
   it.each([
@@ -264,21 +277,6 @@ describe("updateEmployee", () => {
 });
 
 describe("changePassword", () => {
-  it("clears the must-change flag of an account with a temporary password", async () => {
-    await signInAs(ACCOUNTS.clientAdmin);
-    const { account, temporaryPassword } = await createEmployee(employeeInput("clientEmployee"));
-    await signInAs(account.emailAddress, temporaryPassword);
-
-    const updated = await changePassword({
-      currentPassword: temporaryPassword,
-      newPassword: NEW_PASSWORD,
-      conPassword: NEW_PASSWORD,
-    });
-
-    expect(updated.mustChangePassword).toBe(false);
-    expect((await getProfile()).mustChangePassword).toBe(false);
-  });
-
   it("replaces the password", async () => {
     await signInAs(ACCOUNTS.clientEmployee);
 
@@ -306,9 +304,7 @@ describe("changePassword", () => {
   });
 
   it("rejects a wrong current password and keeps the old one", async () => {
-    await signInAs(ACCOUNTS.clientAdmin);
-    const { account, temporaryPassword } = await createEmployee(employeeInput("clientEmployee"));
-    await signInAs(account.emailAddress, temporaryPassword);
+    await signInAs(ACCOUNTS.clientEmployee);
 
     await expectApiError(
       changePassword({
@@ -319,9 +315,8 @@ describe("changePassword", () => {
       "INVALID_CURRENT_PASSWORD"
     );
 
-    expect((await getProfile()).mustChangePassword).toBe(true);
-    await expectApiError(signInAs(account.emailAddress, NEW_PASSWORD), "WRONG_PASSWORD");
-    await expect(signInAs(account.emailAddress, temporaryPassword)).resolves.toBeDefined();
+    await expectApiError(signInAs(ACCOUNTS.clientEmployee, NEW_PASSWORD), "WRONG_PASSWORD");
+    await expect(signInAs(ACCOUNTS.clientEmployee, DEFAULT_PASSWORD)).resolves.toBeDefined();
   });
 
   it("rejects a confirmation that does not match", async () => {

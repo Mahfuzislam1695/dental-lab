@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib/query-keys";
 
-import { createDentist, getDentist, listDentists, updateDentist } from "./api";
+import { createDentist, deleteDentist, getDentist, listDentists, updateDentist } from "./api";
 import type { DentistInput } from "./schemas";
 
 /** Dentists of the signed-in user's lab, or of `labId` for platform staff. */
@@ -36,5 +36,15 @@ export function useUpdateDentistMutation(id: string) {
         queryClient.invalidateQueries({ queryKey: queryKeys.dentists }),
         queryClient.invalidateQueries({ queryKey: queryKeys.orders }),
       ]),
+  });
+}
+
+/** The list is read again when it is next shown; the deleted record itself is not refetched. */
+export function useDeleteDentistMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteDentist,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.dentists, refetchType: "none" }),
   });
 }

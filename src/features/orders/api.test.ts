@@ -630,7 +630,7 @@ describe("status changes by platform staff", () => {
 describe("cancelling an order", () => {
   const REASON = "Ordered twice by mistake";
 
-  it.each([...CLIENT_ACCOUNTS, ...SERVICE_ACCOUNTS])("is not allowed for %s", async (email) => {
+  it.each(SERVICE_ACCOUNTS)("is not allowed for %s", async (email) => {
     const order = await pickOrder("ASSIGNED");
     await signInAs(email);
 
@@ -871,7 +871,12 @@ describe("automatic completion of delivered orders", () => {
   it("follows the period the platform admin has set", async () => {
     const { order } = await pickDelivered();
     if (!order.deliveredAt) throw new Error("A delivered order has no delivery time");
-    await saveSettings({ autoCompleteHours: "1", rushFeePercent: "25", currency: "USD" });
+    await saveSettings({
+      autoCompleteHours: "1",
+      rushFeePercent: "25",
+      remakeWindowDays: "30",
+      currency: "USD",
+    });
 
     const completed = await getOrder(order.orderId);
 

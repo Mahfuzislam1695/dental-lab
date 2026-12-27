@@ -72,6 +72,8 @@ function order(overrides: Partial<Order> & { amount?: number } = {}): Order {
     completedAt: null,
     cancelledAt: null,
     cancelReason: "",
+    remakeOf: null,
+    remakeReason: "",
     serviceDetails: [],
     crownAndBridged: [],
     dentalImplant: [],

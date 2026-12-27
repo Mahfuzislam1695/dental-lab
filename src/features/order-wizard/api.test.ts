@@ -233,7 +233,12 @@ describe("checkout", () => {
 
   it("takes the rush fee percentage from the platform settings", async () => {
     await signInAs(ACCOUNTS.admin);
-    await saveSettings({ autoCompleteHours: "72", rushFeePercent: "50", currency: "EUR" });
+    await saveSettings({
+      autoCompleteHours: "72",
+      rushFeePercent: "50",
+      remakeWindowDays: "30",
+      currency: "EUR",
+    });
 
     const order = await checkout({
       draft: await clientDraft({ priority: "rush" }),
