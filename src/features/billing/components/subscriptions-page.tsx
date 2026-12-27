@@ -1,9 +1,13 @@
 "use client";
 
+import { Building2, CircleAlert, Repeat, Wallet } from "lucide-react";
+
 import { createColumns, DataTable } from "@/components/shared/data-table";
 import { PageCard } from "@/components/shared/page-card";
 import { PageHeading } from "@/components/shared/page-heading";
+import { PersonCell } from "@/components/shared/person-cell";
 import { ErrorState, LoadingState } from "@/components/shared/states";
+import { KpiTile } from "@/features/analytics/components/kpi-tile";
 import { useSettingsQuery } from "@/features/settings/queries";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { LabSubscription } from "@/types/billing";
@@ -17,16 +21,6 @@ const LAB_TYPE_LABELS: Record<LabSubscription["labType"], string> = {
   serviceAdmin: "Service Lab",
 };
 
-/** One headline figure of the report. */
-function Figure({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border border-rule bg-tile p-4 text-left">
-      <dt className="text-sm text-label">{label}</dt>
-      <dd className="mt-1 text-2xl font-bold text-ink">{value}</dd>
-    </div>
-  );
-}
-
 const usage = (used: number, limit: number | null): string =>
   limit === null ? String(used) : `${used} / ${limit}`;
 
@@ -35,20 +29,33 @@ export function SubscriptionsPage() {
   const report = useSubscriptionReportQuery();
   const settings = useSettingsQuery();
 
+  const heading = (
+    <div className="mt-4 [&>div]:mb-0">
+      <PageHeading
+        title="Subscriptions"
+        description="Which lab is on which plan, and what the subscriptions bring in."
+      />
+    </div>
+  );
+
   if (report.isPending || settings.isPending) {
     return (
-      <PageCard>
-        <PageHeading title="Subscriptions" />
-        <LoadingState label="Loading subscriptions" />
-      </PageCard>
+      <div className="flex flex-col gap-4">
+        {heading}
+        <PageCard className="mt-0 min-h-0">
+          <LoadingState label="Loading subscriptions" />
+        </PageCard>
+      </div>
     );
   }
   if (report.isError || settings.isError) {
     return (
-      <PageCard>
-        <PageHeading title="Subscriptions" />
-        <ErrorState />
-      </PageCard>
+      <div className="flex flex-col gap-4">
+        {heading}
+        <PageCard className="mt-0 min-h-0">
+          <ErrorState />
+        </PageCard>
+      </div>
     );
   }
 
@@ -60,16 +67,24 @@ export function SubscriptionsPage() {
 
   const column = createColumns<LabSubscription>();
   const columns = column.columns([
-    column.accessor("labName", { header: "Lab" }),
-    column.accessor((lab) => LAB_TYPE_LABELS[lab.labType], { id: "labType", header: "Lab type" }),
+    column.accessor("labName", {
+      header: "Lab",
+      cell: ({ row }) => (
+        <PersonCell name={row.original.labName} detail={LAB_TYPE_LABELS[row.original.labType]} />
+      ),
+    }),
     column.accessor((lab) => lab.plan.name, { id: "plan", header: "Plan" }),
     column.accessor("status", {
       header: "Payment",
       cell: ({ getValue }) =>
         getValue() === "past_due" ? (
-          <span className="rounded-2xl bg-inactive-bg px-2 py-1 text-inactive">Overdue</span>
+          <span className="rounded-full bg-inactive-bg px-2.5 py-1 text-xs font-medium text-inactive">
+            Overdue
+          </span>
         ) : (
-          <span className="rounded-2xl bg-active-bg px-2 py-1 text-active">Up to date</span>
+          <span className="rounded-full bg-active-bg px-2.5 py-1 text-xs font-medium text-active">
+            Up to date
+          </span>
         ),
     }),
     column.accessor("currentPeriodEnd", {
@@ -91,23 +106,54 @@ export function SubscriptionsPage() {
   ]);
 
   return (
-    <PageCard>
-      <PageHeading title="Subscriptions" />
-      <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Figure
+    <div className="flex flex-col gap-4">
+      {heading}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-4">
+        <KpiTile
           label="Monthly recurring revenue"
           value={formatMoney(monthlyRecurringRevenue, currency)}
+          hint="What the paid plans bring in each month"
+          icon={Repeat}
         />
-        <Figure label="Labs on a paid plan" value={`${paying.length} of ${labs.length}`} />
-        <Figure label="Payments overdue" value={String(overdue.length)} />
-        <Figure label="Collected so far" value={formatMoney(collected, currency)} />
-      </dl>
-      <BillingSection title="Labs">
-        <DataTable label="Subscriptions" columns={columns} data={labs} />
+        <KpiTile
+          label="Labs on a paid plan"
+          value={`${paying.length} of ${labs.length}`}
+          hint={`${labs.length - paying.length} on the free plan`}
+          icon={Building2}
+          meter={labs.length > 0 ? paying.length / labs.length : null}
+        />
+        <KpiTile
+          label="Payments overdue"
+          value={String(overdue.length)}
+          hint={
+            overdue.length === 0
+              ? "Every lab is up to date"
+              : overdue.map((lab) => lab.labName).join(", ")
+          }
+          icon={CircleAlert}
+        />
+        <KpiTile
+          label="Collected so far"
+          value={formatMoney(collected, currency)}
+          hint={`${invoices.length} ${invoices.length === 1 ? "invoice" : "invoices"}`}
+          icon={Wallet}
+        />
+      </div>
+      <BillingSection
+        title="Labs"
+        card
+        aside={`${labs.length} ${labs.length === 1 ? "lab" : "labs"}. Select a row to open the lab.`}
+      >
+        <DataTable
+          label="Subscriptions"
+          columns={columns}
+          data={labs}
+          getRowHref={(lab) => `/lab/${lab.labId}`}
+        />
       </BillingSection>
-      <BillingSection title="Invoices">
+      <BillingSection title="Invoices" card>
         <InvoiceTable invoices={invoices} showLab />
       </BillingSection>
-    </PageCard>
+    </div>
   );
 }

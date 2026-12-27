@@ -13,6 +13,7 @@ import { PLAN_CAPABILITIES, type Plan } from "@/types/billing";
 
 import { useUpdatePlanMutation } from "../queries";
 import { planSchema, type PlanInput } from "../schemas";
+import { formatPlanPrice } from "./plan-price";
 
 const limitToText = (limit: number | null): string => (limit === null ? "" : String(limit));
 
@@ -54,8 +55,12 @@ export function PlanForm({ plan, currency }: { plan: Plan; currency: string }) {
       onSubmit={handleSubmit(onSubmit)}
       noValidate
       aria-label={`${plan.name} plan`}
-      className="flex flex-col rounded-xl border border-rule bg-surface px-6 pb-6"
+      className="flex flex-col rounded-2xl border border-rule bg-surface px-6 pb-6 shadow-paper max-sm:px-4"
     >
+      <div className="-mx-6 flex items-baseline justify-between gap-3 rounded-t-2xl border-b border-rule bg-pale-button px-6 py-4 text-left max-sm:-mx-4 max-sm:px-4">
+        <h2 className="text-lg font-semibold text-ink">{plan.name}</h2>
+        <p className="font-heading font-semibold text-ink">{formatPlanPrice(plan, currency)}</p>
+      </div>
       <FormField label="Name*" htmlFor={id("name")} error={errors.name?.message}>
         <UnderlineInput {...fieldA11y(id("name"), errors.name?.message)} {...register("name")} />
       </FormField>

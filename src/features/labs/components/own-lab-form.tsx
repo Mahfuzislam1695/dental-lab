@@ -8,8 +8,8 @@ import { AddressFields } from "@/components/shared/address-fields";
 import { FormSectionTitle } from "@/components/shared/form-field";
 import { FormActions, FormColumns } from "@/components/shared/form-layout";
 import { GradientButton } from "@/components/shared/gradient-button";
-import { PageCard } from "@/components/shared/page-card";
 import { PageHeading } from "@/components/shared/page-heading";
+import { RecordCard } from "@/components/shared/record-page";
 import { ProfileFields } from "@/components/shared/profile-fields";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/features/auth/session-context";
@@ -51,33 +51,42 @@ export function OwnLabForm({ showLogout = false }: { showLogout?: boolean }) {
   };
 
   return (
-    <PageCard>
-      <PageHeading title="Manage Lab details" />
-      <FormProvider {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
-          <FormColumns>
-            <div>
-              <FormSectionTitle>Lab details</FormSectionTitle>
-              <ProfileFields nameLabel="Lab name*" namePlaceholder="First Name" />
-            </div>
-            <AddressFields required />
-          </FormColumns>
-          <FormActions>
-            <GradientButton type="submit" loading={updateOwnLab.isPending}>
-              Update Lab
-            </GradientButton>
-          </FormActions>
-          {showLogout && (
-            <Button
-              variant="outline"
-              onClick={logout}
-              className="mt-2 border-destructive/50 text-destructive uppercase hover:border-destructive hover:bg-destructive/5 hover:text-destructive"
-            >
-              Logout
-            </Button>
-          )}
-        </form>
-      </FormProvider>
-    </PageCard>
+    <div className="mt-4 flex flex-col gap-4 [&>div:first-child]:mb-0">
+      <PageHeading
+        title="Manage Lab details"
+        description={
+          showLogout
+            ? "Add your lab's address to start. It appears on your orders and invoices."
+            : "Your lab's contact details and address, as they appear on orders and invoices."
+        }
+      />
+      <RecordCard>
+        <FormProvider {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+            <FormColumns>
+              <div>
+                <FormSectionTitle>Lab details</FormSectionTitle>
+                <ProfileFields nameLabel="Lab name*" namePlaceholder="First Name" />
+              </div>
+              <AddressFields required />
+            </FormColumns>
+            <FormActions>
+              <GradientButton type="submit" loading={updateOwnLab.isPending}>
+                Update Lab
+              </GradientButton>
+            </FormActions>
+            {showLogout && (
+              <Button
+                variant="outline"
+                onClick={logout}
+                className="mt-2 border-destructive/50 text-destructive uppercase hover:border-destructive hover:bg-destructive/5 hover:text-destructive"
+              >
+                Logout
+              </Button>
+            )}
+          </form>
+        </FormProvider>
+      </RecordCard>
+    </div>
   );
 }

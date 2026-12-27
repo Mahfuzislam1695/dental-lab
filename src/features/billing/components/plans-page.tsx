@@ -1,6 +1,6 @@
 "use client";
 
-import { PageCard } from "@/components/shared/page-card";
+import { RecordCard } from "@/components/shared/record-page";
 import { PageHeading } from "@/components/shared/page-heading";
 import { ErrorState, LoadingState } from "@/components/shared/states";
 import { useSettingsQuery } from "@/features/settings/queries";
@@ -16,23 +16,26 @@ export function PlansPage() {
   const isPending = plans.isPending || plans.isPlaceholderData || settings.isPending;
 
   return (
-    <PageCard>
-      <PageHeading title="Plans" />
-      <p className="mb-4 text-left text-sm text-label">
-        Changes apply to every lab on the plan from now on: new limits right away, a new price from
-        the next renewal. The pricing on the landing page and at sign-up follows.
-      </p>
+    <div className="mt-4 flex flex-col gap-4 [&>div:first-child]:mb-0">
+      <PageHeading
+        title="Plans"
+        description="Changes apply to every lab on the plan from now on: new limits right away, a new price from the next renewal. The pricing on the landing page and at sign-up follows."
+      />
       {isPending ? (
-        <LoadingState label="Loading plans" />
+        <RecordCard>
+          <LoadingState label="Loading plans" />
+        </RecordCard>
       ) : plans.isError || settings.isError || !plans.data ? (
-        <ErrorState />
+        <RecordCard>
+          <ErrorState />
+        </RecordCard>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid items-start gap-4 lg:grid-cols-3">
           {plans.data.map((plan) => (
             <PlanForm key={plan.id} plan={plan} currency={settings.data.currency} />
           ))}
         </div>
       )}
-    </PageCard>
+    </div>
   );
 }
