@@ -87,21 +87,22 @@ export function ChangeRequestDialog({ order, open, onOpenChange }: ChangeRequest
     if (failure) toast.error(describeFileError(failure.reason));
   };
 
-  const onSubmit = (values: UpdateOrderRequestInput) => {
-    updateRequest.mutate(values, {
-      onSuccess: () => {
-        toast.success("Request updated");
-        onOpenChange(false);
-      },
-      onError: (error) =>
-        toast.error(
-          isApiError(error, "INVALID_TRANSITION")
-            ? "The lab has started working, so the request can no longer be changed."
-            : isApiError(error, "VALIDATION")
-              ? `The lab cannot deliver before ${formatDateKey(earliest)}.`
-              : "Couldn't update the request"
-        ),
-    });
+  // Awaited instead of using the callbacks of `mutate`: the saved order gives this dialog a
+  // new `key`, and callbacks of the replaced component are not called.
+  const onSubmit = async (values: UpdateOrderRequestInput) => {
+    try {
+      await updateRequest.mutateAsync(values);
+      toast.success("Request updated");
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(
+        isApiError(error, "INVALID_TRANSITION")
+          ? "The lab has started working, so the request can no longer be changed."
+          : isApiError(error, "VALIDATION")
+            ? `The lab cannot deliver before ${formatDateKey(earliest)}.`
+            : "Couldn't update the request"
+      );
+    }
   };
 
   return (

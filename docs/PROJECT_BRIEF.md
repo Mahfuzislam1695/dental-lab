@@ -103,25 +103,37 @@ The diagram shows the normal path. Platform staff can also correct a status by h
 
 #### Lab and team management
 
-- Sign-up for client and service labs, and password reset
-- Employee accounts, which can be switched off
+- Sign-up for client and service labs with acceptance of the terms, email confirmation, and password reset
+- Employee accounts by invitation link, which can be switched off or deleted
+- Two-step sign-in with an authenticator app, and a list of active sessions that can be signed out
+- Notification preferences per user
 - Capacity setting per service lab
 
 #### Money
 
-- Subscription plans with usage overview and invoices
+- Subscription plans with usage overview, card on file, monthly renewal, a grace period after a failed payment, and invoices
+- Plan features: analytics, CSV export and the 3D viewer are unlocked by plan
+- Payout status for service labs, without amounts
 - Payout report by month and lab, with paid and unpaid marking and CSV export
 - Full refund when an order is cancelled
 
 #### Platform administration
 
 - Service list with prices and turnaround times
-- Settings for the rush fee, the review period and the currency
+- Settings for the rush fee, the review period, the remake period and the currency
+- Plans: names, prices, limits and unlocked features can be edited
+- Subscriptions: recurring revenue, plan and payment state per lab, all invoices
+- Audit log of sign-ins and administrative changes
+- Support inbox for messages from the contact form
+- Reassigning an open order to another service lab
+- Deleting labs, employees, patients, dentists and services that are not in use
 - Analytics: orders per month, orders by status, revenue or spend, top services, average turnaround and on-time rate
 
 #### Public site
 
 - Landing page with pricing and newsletter sign-up
+- Terms of service, privacy policy, contact form and newsletter unsubscribe
+- One-time notice about what the site stores in the browser
 
 ### 4. Services and prices
 
@@ -214,7 +226,7 @@ Conventions and the full folder description are in the [README](../README.md#pro
 
 ### 9. Pages and access
 
-The application has 35 pages. The groups used below:
+The application has 47 pages. The groups used below:
 
 | Group in this table | Roles in the code                                    |
 | ------------------- | ---------------------------------------------------- |
@@ -224,44 +236,58 @@ The application has 35 pages. The groups used below:
 | Admins              | `admin`, `clientAdmin`, `serviceAdmin`               |
 | Lab admins          | `clientAdmin`, `serviceAdmin`                        |
 | Platform admin      | `admin`                                              |
+| Platform staff      | `admin`, `employee`                                  |
+| Service lab admin   | `serviceAdmin`                                       |
 
-| Route                      | Page                                         | Access                |
-| -------------------------- | -------------------------------------------- | --------------------- |
-| `/home`                    | Landing page                                 | Public                |
-| `/login`                   | Sign in                                      | Public                |
-| `/signup`                  | Lab sign-up                                  | Public                |
-| `/forgot-password`         | Request a reset link                         | Public                |
-| `/reset-password`          | Choose a new password                        | Public                |
-| `/`                        | Dashboard with the order list                | Everyone              |
-| `/order/[orderId]`         | Order details, chat, files, status, activity | Everyone (own orders) |
-| `/order/[orderId]/print`   | Work ticket                                  | Everyone (own orders) |
-| `/order/[orderId]/invoice` | Order invoice                                | Ordering roles        |
-| `/orders/add`              | New order                                    | Ordering roles        |
-| `/patients`                | Patient list                                 | Ordering roles        |
-| `/patients/add`            | New patient                                  | Ordering roles        |
-| `/patients/[patientId]`    | Patient with case history                    | Ordering roles        |
-| `/dentists`                | Dentist list                                 | Ordering roles        |
-| `/dentists/add`            | New dentist                                  | Ordering roles        |
-| `/dentists/[dentistId]`    | Edit dentist                                 | Ordering roles        |
-| `/lab-specification`       | Lab specifications                           | Ordering roles        |
-| `/lab-specification/add`   | New specification                            | Ordering roles        |
-| `/lab-specification/[id]`  | Edit specification                           | Ordering roles        |
-| `/users`                   | Employees                                    | Admins                |
-| `/users/add`               | New employee                                 | Admins                |
-| `/users/[userId]`          | Edit employee                                | Admins                |
-| `/analytics`               | Analytics (no amounts for service labs)      | Admins                |
-| `/lab/details`             | Own lab details                              | Admins                |
-| `/billing`                 | Plan, usage and invoices                     | Lab admins            |
-| `/lab`                     | Labs                                         | Platform admin        |
-| `/lab/add`                 | New lab                                      | Platform admin        |
-| `/lab/[userId]`            | Edit lab                                     | Platform admin        |
-| `/price`                   | Services and prices                          | Platform admin        |
-| `/price/add`               | New service                                  | Platform admin        |
-| `/price/[productId]`       | Edit service                                 | Platform admin        |
-| `/payout`                  | Payout report                                | Platform admin        |
-| `/settings`                | Platform settings                            | Platform admin        |
-| `/me`                      | My profile                                   | Everyone              |
-| `/me/password`             | Change password                              | Everyone              |
+| Route                      | Page                                                  | Access                     |
+| -------------------------- | ----------------------------------------------------- | -------------------------- |
+| `/home`                    | Landing page                                          | Public                     |
+| `/login`                   | Sign in                                               | Public                     |
+| `/signup`                  | Lab sign-up                                           | Public                     |
+| `/forgot-password`         | Request a reset link                                  | Public                     |
+| `/reset-password`          | Choose a new password                                 | Public                     |
+| `/verify-email`            | Confirm an email address                              | Public                     |
+| `/accept-invitation`       | Choose a password for an invited account              | Public                     |
+| `/terms`                   | Terms of service                                      | Public                     |
+| `/privacy`                 | Privacy policy                                        | Public                     |
+| `/contact`                 | Contact form                                          | Public                     |
+| `/unsubscribe`             | Stop the newsletter                                   | Public                     |
+| `/`                        | Dashboard with the order list                         | Everyone                   |
+| `/order/[orderId]`         | Order details, chat, files, status, activity          | Everyone (own orders)      |
+| `/order/[orderId]/print`   | Work ticket                                           | Everyone (own orders)      |
+| `/order/[orderId]/invoice` | Order invoice                                         | Ordering roles             |
+| `/orders/add`              | New order                                             | Ordering roles             |
+| `/patients`                | Patient list                                          | Ordering roles             |
+| `/patients/add`            | New patient                                           | Ordering roles             |
+| `/patients/[patientId]`    | Patient with case history                             | Ordering roles             |
+| `/dentists`                | Dentist list                                          | Ordering roles             |
+| `/dentists/add`            | New dentist                                           | Ordering roles             |
+| `/dentists/[dentistId]`    | Edit dentist                                          | Ordering roles             |
+| `/lab-specification`       | Lab specifications                                    | Ordering roles             |
+| `/lab-specification/add`   | New specification                                     | Ordering roles             |
+| `/lab-specification/[id]`  | Edit specification                                    | Ordering roles             |
+| `/users`                   | Employees                                             | Admins                     |
+| `/users/add`               | New employee                                          | Admins                     |
+| `/users/[userId]`          | Edit employee                                         | Admins                     |
+| `/analytics`               | Analytics (no amounts for service labs)               | Admins                     |
+| `/lab/details`             | Own lab details                                       | Admins                     |
+| `/billing`                 | Plan, usage, card on file and invoices                | Lab admins                 |
+| `/billing/invoice/[no]`    | Subscription invoice                                  | Lab admins, platform admin |
+| `/payout-status`           | Payout status of completed orders                     | Service lab admin          |
+| `/subscriptions`           | Subscriptions and revenue                             | Platform admin             |
+| `/plans`                   | Edit plans                                            | Platform admin             |
+| `/audit-log`               | Audit log                                             | Platform admin             |
+| `/support`                 | Support inbox                                         | Platform staff             |
+| `/lab`                     | Labs                                                  | Platform admin             |
+| `/lab/add`                 | New lab                                               | Platform admin             |
+| `/lab/[userId]`            | Edit lab                                              | Platform admin             |
+| `/price`                   | Services and prices                                   | Platform admin             |
+| `/price/add`               | New service                                           | Platform admin             |
+| `/price/[productId]`       | Edit service                                          | Platform admin             |
+| `/payout`                  | Payout report                                         | Platform admin             |
+| `/settings`                | Platform settings                                     | Platform admin             |
+| `/me`                      | My profile, notifications, two-step sign-in, sessions | Everyone                   |
+| `/me/password`             | Change password                                       | Everyone                   |
 
 "Own orders" means the orders placed by the client lab or assigned to the service lab. Platform staff can open every order.
 
@@ -286,17 +312,18 @@ Amounts are stored as whole cents, and teeth as FDI (ISO 3950) numbers. The type
 
 ### 11. Quality checks
 
-Results of the checks run on 25 December 2026:
+Results of the checks run on 27 December 2026:
 
-| Check                                      | Result                                        |
-| ------------------------------------------ | --------------------------------------------- |
-| Type check (TypeScript, strict)            | No errors                                     |
-| Lint (ESLint)                              | No findings                                   |
-| Tests (Vitest)                             | 543 passed in 18 files, none failed           |
-| Production build                           | Passed                                        |
-| Lighthouse on `/home` and `/login`, mobile | 100 for accessibility, best practices and SEO |
+| Check                                      | Result                                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Type check (TypeScript, strict)            | No errors                                                                                        |
+| Lint (ESLint)                              | No findings                                                                                      |
+| Tests (Vitest)                             | 672 passed in 26 files, none failed                                                              |
+| Browser tests (Playwright, Chromium)       | 17 passed, none failed                                                                           |
+| Production build                           | Passed                                                                                           |
+| Lighthouse on `/home` and `/login`, mobile | 100 for accessibility, best practices and SEO (measured on 25 December 2026, not repeated since) |
 
-The tests cover the business logic and the data rules: prices, due dates, status changes, access per role, plan limits, sign-in and payouts. There is no automated browser test suite. The CI workflow runs lint, type check, tests and build on every push to `main` and on pull requests.
+The tests cover the business logic and the data rules: prices, due dates, status changes, access per role, plan limits, sign-in and payouts. The browser tests in `e2e/` walk through the main journeys in Chromium against the production build. The CI workflow runs lint, type check, tests and build on every push to `main` and on pull requests; the browser tests are run with `yarn test:e2e` and are not part of the workflow yet.
 
 ### 12. Run it
 
@@ -320,21 +347,27 @@ Open <http://localhost:3000/home>. The demo accounts for every role and the test
 
 | Area                       | Status      | Detail                                                                                                   |
 | -------------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
-| Screens and workflows      | Done        | All 35 pages, for all six roles                                                                          |
+| Screens and workflows      | Done        | All 47 pages, for all six roles                                                                          |
 | Business rules             | Done        | Enforced in the data layer and tested; the server has to enforce them again                              |
 | Backend specification      | Done        | Architecture, database schema, API, security, payments and integration steps in [BACKEND.md](BACKEND.md) |
 | Shared data                | Simulated   | Stored in the browser                                                                                    |
 | Sign-in and security       | Simulated   | Session end, lockout and role checks work, but passwords are stored unprotected in the browser           |
 | Card payments and refunds  | Simulated   | Nothing is charged or refunded; only test cards may be used                                              |
-| Subscription billing       | Simulated   | Moving to a paid plan creates one invoice; there is no automatic renewal                                 |
+| Subscription billing       | Simulated   | Card on file, monthly renewal and the grace period after a failed payment run when the app is opened     |
+| Plan features              | Simulated   | Analytics, CSV export and the 3D viewer are hidden by plan in the browser only                           |
 | File storage               | Simulated   | Up to 50 MB per file, stored in the browser                                                              |
-| Email                      | Simulated   | The password reset link is shown on screen                                                               |
+| Email                      | Simulated   | Reset, confirmation and invitation links are shown on screen instead of being sent                       |
+| Two-step sign-in, sessions | Simulated   | Real authenticator codes are checked, but the secret is stored in the browser; no recovery codes yet     |
+| Malware scan of files      | Simulated   | Every file passes after a short delay, unless its name contains "eicar"                                  |
+| Audit log, support inbox   | Simulated   | Records of one browser                                                                                   |
+| Error monitoring           | Prepared    | Errors go through one function; a monitoring address has to be configured                                |
 | Notifications              | Simulated   | Work between tabs of one browser                                                                         |
 | Payout                     | Record only | Marks an order as paid; no money is sent                                                                 |
 | Server, database, hosting  | Not built   | Specified                                                                                                |
-| Privacy policy and terms   | Not built   | Texts must come from the owner                                                                           |
-| Translations and dark mode | Not built   | Not planned in the current scope                                                                         |
-| Remakes and warranty cases | Not built   | Needs a decision on the process                                                                          |
+| Privacy policy and terms   | Draft       | Template texts with a "draft" notice until a lawyer has reviewed them (`src/config/legal.ts`)            |
+| Remakes                    | Done        | Free remake by the same lab within the remake period; the rule is a default the owner should confirm     |
+| Translations and dark mode | Not built   | Need a choice of languages and a design pass on the colours                                              |
+| Paging on the server       | Not built   | Lists are paged in the browser; comes with the backend                                                   |
 | Sign-in for dentists       | Not built   | Needs a decision on the roles                                                                            |
 
 **Do not enter real patient data or real card numbers until the backend is live.**

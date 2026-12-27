@@ -101,8 +101,14 @@ export function PlanForm({ plan, currency }: { plan: Plan; currency: string }) {
           {...register("ordersPerMonth")}
         />
       </FormField>
-      <fieldset className="pt-6 pl-6 text-left text-sm text-ink">
-        <legend className="float-left mb-2 w-full text-base text-label">Unlocks</legend>
+      <div
+        role="group"
+        aria-labelledby={id("unlocks")}
+        className="pt-6 pl-6 text-left text-sm text-ink"
+      >
+        <p id={id("unlocks")} className="mb-2 text-base text-label">
+          Unlocks
+        </p>
         {PLAN_CAPABILITIES.map((capability) => (
           <label key={capability} className="flex items-center gap-2 py-1">
             <input
@@ -114,7 +120,7 @@ export function PlanForm({ plan, currency }: { plan: Plan; currency: string }) {
             {CAPABILITY_LABELS[capability]}
           </label>
         ))}
-      </fieldset>
+      </div>
       <FormField
         label="Selling points, one per line"
         htmlFor={id("features")}

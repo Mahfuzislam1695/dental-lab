@@ -40,18 +40,20 @@ export function CancelOrderButton({ orderId }: { orderId: number }) {
   });
   const reasonError = errors.reason?.message;
 
-  const confirmCancel = (input: CancelOrderInput) => {
-    cancelOrder.mutate(input, {
-      onSuccess: (cancelled) => {
-        setOpen(false);
-        toast.success(
-          cancelled.paymentInfo.refundedAt
-            ? "Order cancelled and payment refunded"
-            : "Order cancelled"
-        );
-      },
-      onError: () => toast.error("Couldn't cancel the order. Please try again."),
-    });
+  // Awaited instead of using the callbacks of `mutate`: a cancelled order no longer shows this
+  // button, and callbacks of an unmounted component are not called.
+  const confirmCancel = async (input: CancelOrderInput) => {
+    try {
+      const cancelled = await cancelOrder.mutateAsync(input);
+      setOpen(false);
+      toast.success(
+        cancelled.paymentInfo.refundedAt
+          ? "Order cancelled and payment refunded"
+          : "Order cancelled"
+      );
+    } catch {
+      toast.error("Couldn't cancel the order. Please try again.");
+    }
   };
 
   return (

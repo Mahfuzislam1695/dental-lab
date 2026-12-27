@@ -49,22 +49,23 @@ export function RemakeDialog({ orderId, deadline, open, onOpenChange }: RemakeDi
   });
   const reasonError = errors.reason?.message;
 
-  const onSubmit = (input: RemakeInput) => {
-    requestRemake.mutate(input, {
-      onSuccess: (remake) => {
-        toast.success(`Remake ordered as #${remake.orderId}`);
-        onOpenChange(false);
-        router.push(`/order/${remake.orderId}`);
-      },
-      onError: (error) =>
-        toast.error(
-          isApiError(error, "NO_CAPACITY")
-            ? "The lab has no free capacity right now. Please try again later."
-            : isApiError(error, "INVALID_TRANSITION")
-              ? "A remake can no longer be requested for this order."
-              : "Couldn't request the remake"
-        ),
-    });
+  // Awaited instead of using the callbacks of `mutate`: once the remake exists this dialog is
+  // taken off the page, and callbacks of an unmounted component are not called.
+  const onSubmit = async (input: RemakeInput) => {
+    try {
+      const remake = await requestRemake.mutateAsync(input);
+      toast.success(`Remake ordered as #${remake.orderId}`);
+      onOpenChange(false);
+      router.push(`/order/${remake.orderId}`);
+    } catch (error) {
+      toast.error(
+        isApiError(error, "NO_CAPACITY")
+          ? "The lab has no free capacity right now. Please try again later."
+          : isApiError(error, "INVALID_TRANSITION")
+            ? "A remake can no longer be requested for this order."
+            : "Couldn't request the remake"
+      );
+    }
   };
 
   return (

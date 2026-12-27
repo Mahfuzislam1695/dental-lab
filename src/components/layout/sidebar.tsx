@@ -76,7 +76,8 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           </div>
         )}
 
-        <ul className="flex flex-col gap-4 overflow-y-auto">
+        {/* The platform admin has many entries; they move closer so "Logout" stays in view. */}
+        <ul className={cn("flex flex-col overflow-y-auto", items.length > 10 ? "gap-1" : "gap-4")}>
           {items.map(({ href, label, icon: Icon }) => {
             const active = isNavItemActive(href, pathname);
             return (
