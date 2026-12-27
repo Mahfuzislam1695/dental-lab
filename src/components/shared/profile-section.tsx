@@ -5,10 +5,10 @@ interface ProfileSectionProps {
   children: React.ReactNode;
 }
 
-/** A titled block below the main form of a settings-like page. */
+/** A titled card below the main form of a settings-like page. */
 export function ProfileSection({ title, description, children }: ProfileSectionProps) {
   return (
-    <section className="mt-10 border-t border-rule pt-6 text-left md:w-3/4">
+    <section className="rounded-2xl border border-rule bg-surface p-6 text-left shadow-paper max-sm:p-4">
       <h2 className="text-lg font-semibold text-ink">{title}</h2>
       <p className="mt-1 text-sm text-label">{description}</p>
       <div className="mt-4">{children}</div>

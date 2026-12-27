@@ -1,22 +1,28 @@
-import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { PageCard } from "@/components/shared/page-card";
-import { PageHeading } from "@/components/shared/page-heading";
+import { Stethoscope } from "lucide-react";
+
+import { RecordCard, RecordHeader, RecordPage } from "@/components/shared/record-page";
 
 import { AddDentistForm } from "./add-dentist-form";
 
 /** "Add new dentist" screen. */
 export function AddDentistPage() {
   return (
-    <PageCard>
-      <PageHeading title="Dentists" />
-      <Breadcrumbs
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Dentists", href: "/dentists" },
-          { label: "Add new dentist" },
-        ]}
+    <RecordPage
+      crumbs={[
+        { label: "Home", href: "/" },
+        { label: "Dentists", href: "/dentists" },
+        { label: "Add new dentist" },
+      ]}
+    >
+      <RecordHeader
+        eyebrow="Dentists"
+        title="Add new dentist"
+        description="A saved dentist can be picked on every new order instead of being typed in again."
+        icon={Stethoscope}
       />
-      <AddDentistForm />
-    </PageCard>
+      <RecordCard>
+        <AddDentistForm />
+      </RecordCard>
+    </RecordPage>
   );
 }

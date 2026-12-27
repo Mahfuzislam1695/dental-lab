@@ -48,17 +48,29 @@ const columns = column.columns([
 /** "Case history": every order placed for a patient, newest first. */
 export function PatientCaseHistory({ orders }: { orders: Order[] }) {
   return (
-    <section aria-labelledby="case-history-title" className="mt-10">
-      <h2 id="case-history-title" className="mb-3 text-left text-base font-bold">
-        Case history
-      </h2>
+    <section aria-labelledby="case-history-title">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="case-history-title" className="text-lg font-semibold text-ink">
+          Case history
+        </h2>
+        {orders.length > 0 && (
+          <p className="text-sm text-label">
+            {orders.length} {orders.length === 1 ? "order" : "orders"}, newest first
+          </p>
+        )}
+      </div>
       {orders.length === 0 ? (
         <EmptyState
           title="No orders yet"
           description="Orders placed for this patient will be listed here."
         />
       ) : (
-        <DataTable label="Case history" columns={columns} data={orders} />
+        <DataTable
+          label="Case history"
+          columns={columns}
+          data={orders}
+          getRowHref={(order) => `/order/${order.orderId}`}
+        />
       )}
     </section>
   );

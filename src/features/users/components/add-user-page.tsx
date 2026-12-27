@@ -1,21 +1,28 @@
-import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { PageCard } from "@/components/shared/page-card";
-import { PageHeading } from "@/components/shared/page-heading";
+import { UserRoundPlus } from "lucide-react";
+
+import { RecordCard, RecordHeader, RecordPage } from "@/components/shared/record-page";
 
 import { AddUserForm } from "./add-user-form";
 
+/** "Add new user" screen. */
 export function AddUserPage() {
   return (
-    <PageCard>
-      <PageHeading title="Manage User" />
-      <Breadcrumbs
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Manage users", href: "/users" },
-          { label: "Add new user" },
-        ]}
+    <RecordPage
+      crumbs={[
+        { label: "Home", href: "/" },
+        { label: "Manage users", href: "/users" },
+        { label: "Add new user" },
+      ]}
+    >
+      <RecordHeader
+        eyebrow="Employees"
+        title="Add new user"
+        description="The new employee gets an invitation and chooses their own password."
+        icon={UserRoundPlus}
       />
-      <AddUserForm />
-    </PageCard>
+      <RecordCard>
+        <AddUserForm />
+      </RecordCard>
+    </RecordPage>
   );
 }

@@ -26,6 +26,22 @@ function getTone(name: string): string {
   return TONES[sum % TONES.length];
 }
 
+/** A round avatar of a name's initials; `lg` is for the top of a record page. */
+export function PersonAvatar({ name, size = "md" }: { name: string; size?: "md" | "lg" }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded-full font-semibold",
+        size === "lg" ? "size-14 text-lg" : "size-9 text-xs",
+        getTone(name)
+      )}
+    >
+      {getInitials(name)}
+    </span>
+  );
+}
+
 interface PersonCellProps {
   name: string;
   /** A second, quieter line, e.g. a clinic or a role. */
@@ -36,15 +52,7 @@ interface PersonCellProps {
 export function PersonCell({ name, detail }: PersonCellProps) {
   return (
     <span className="flex items-center gap-3">
-      <span
-        aria-hidden
-        className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-          getTone(name)
-        )}
-      >
-        {getInitials(name)}
-      </span>
+      <PersonAvatar name={name} />
       <span className="min-w-0">
         <span className="block font-medium text-ink">{name}</span>
         {detail && <span className="block text-xs text-label">{detail}</span>}
