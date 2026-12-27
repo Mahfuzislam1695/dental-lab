@@ -4,7 +4,10 @@ import { ACCOUNTS, dismissStorageNotice, signIn } from "./helpers";
 
 test("a lab on the free plan is offered an upgrade instead of analytics", async ({ page }) => {
   await signIn(page, ACCOUNTS.starterClientAdmin);
-  await page.getByRole("link", { name: "Analytics" }).click();
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Analytics" })
+    .click();
 
   await expect(page.getByText("Analytics is not part of your plan")).toBeVisible();
   await page.getByRole("link", { name: "See plans" }).click();
@@ -14,7 +17,10 @@ test("a lab on the free plan is offered an upgrade instead of analytics", async 
 test("a lab on the Pro plan sees analytics, its card on file and its invoice", async ({ page }) => {
   await signIn(page, ACCOUNTS.clientAdmin);
   await dismissStorageNotice(page);
-  await page.getByRole("link", { name: "Analytics" }).click();
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Analytics" })
+    .click();
   await expect(page.getByText("Analytics is not part of your plan")).toHaveCount(0);
   await expect(page.getByText("Spend").first()).toBeVisible();
 

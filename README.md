@@ -166,6 +166,13 @@ identifiers such as order and tooth numbers IBM Plex Mono (`font-mono`), like a 
 work ticket. Status colours are dark enough for white text. The sample work ticket on the
 landing and sign-in pages (`ticket-mock.tsx`) is drawn in markup and shows made-up data.
 
+The dashboard opens with what to do next: a greeting with the number of orders that need
+attention, four figures that filter the list when pressed, a "Needs your attention" list
+(overdue, waiting for acceptance or to be started, rush, due soon; rules in
+`src/features/orders/attention.ts`), the split of orders by status and the open orders due on
+each of the next seven days. The top bar opens an order by its number from any page, and an
+order page shows a progress track with the next step in words.
+
 ## Not included yet
 
 Translations. Lists are filtered, sorted and paged in the browser; paging on the

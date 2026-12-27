@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
+import { getNavItems } from "@/components/layout/nav-items";
 import { PageCard } from "@/components/shared/page-card";
 import { ErrorState, LoadingState } from "@/components/shared/states";
 import { Separator } from "@/components/ui/separator";
@@ -11,6 +12,7 @@ import { downloadCsv } from "@/lib/csv";
 import { toDateKey } from "@/lib/format";
 import { canPlaceOrders, canSeePatient, isServiceRole } from "@/lib/roles";
 
+import { getAttentionItems, isOpenOrder } from "../attention";
 import { ordersToCsv } from "../export-orders";
 import {
   filterOrders,
@@ -19,15 +21,20 @@ import {
   type OrderStatusFilter,
 } from "../filter-orders";
 import { useOrdersQuery } from "../queries";
+import { AttentionPanel } from "./attention-panel";
+import { DashboardWelcome } from "./dashboard-welcome";
 import { OrderFilters } from "./order-filters";
 import { OrderGrid } from "./order-grid";
 import { OrderStats } from "./order-stats";
 import { OrderTable } from "./order-table";
+import { PipelinePanel } from "./pipeline-panel";
 import { OrdersHeading, type OrdersView } from "./orders-heading";
 
-/** The home page: order counters plus the searchable list of orders. */
+/** The home page: what needs attention, where orders stand, and the searchable list of orders. */
 export function OrdersDashboard() {
-  const { userRole } = useCurrentUser();
+  const { userRole, firstName } = useCurrentUser();
+  const listRef = useRef<HTMLElement>(null);
+  const canSeeAnalytics = useCapability("analytics");
   const showPatient = canSeePatient(userRole);
   const canExport = useCapability("csvExport");
 
@@ -60,10 +67,42 @@ export function OrdersDashboard() {
     );
   };
 
+  const all = orders ?? [];
+  const forServiceLab = isServiceRole(userRole);
+  const attention = useMemo(
+    () => getAttentionItems(orders ?? [], forServiceLab, today),
+    [orders, forServiceLab, today]
+  );
+
+  /** Applies a filter chosen in the overview and brings the list into view. */
+  const showOrders = (nextStatus: OrderStatusFilter, nextFlag: OrderFlagFilter) => {
+    setStatus(nextStatus);
+    setFlag(nextFlag);
+    setSearch("");
+    listRef.current?.scrollIntoView({ block: "start" });
+  };
+
   return (
     <>
-      <OrderStats orders={orders ?? []} showCreated={isServiceRole(userRole)} today={today} />
-      <PageCard className="min-h-[calc(100vh-12rem)]">
+      <DashboardWelcome
+        firstName={firstName}
+        today={today}
+        attentionCount={attention.length}
+        openCount={all.filter(isOpenOrder).length}
+        canAddOrder={canPlaceOrders(userRole)}
+        canSeeAnalytics={
+          canSeeAnalytics === true &&
+          getNavItems(userRole).some((item) => item.href === "/analytics")
+        }
+      />
+      <div className="mt-4">
+        <OrderStats orders={all} showCreated={forServiceLab} today={today} onSelect={showOrders} />
+      </div>
+      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+        <AttentionPanel items={attention} showPatient={showPatient} today={today} />
+        <PipelinePanel orders={all} onSelect={(next) => showOrders(next, "all")} today={today} />
+      </div>
+      <PageCard ref={listRef} className="min-h-0 scroll-mt-20">
         <OrdersHeading
           view={view}
           onViewChange={setView}

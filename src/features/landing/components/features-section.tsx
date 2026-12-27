@@ -7,7 +7,7 @@ export function FeaturesSection() {
     <section
       id={SECTION_IDS.features}
       aria-labelledby="features-heading"
-      className="scroll-mt-16 bg-surface py-24"
+      className="scroll-mt-16 bg-app py-24"
     >
       <div className="mx-auto max-w-6xl px-6">
         <div className="max-w-2xl">
@@ -16,9 +16,9 @@ export function FeaturesSection() {
             One place for the whole order
           </h2>
         </div>
-        <ul className="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feature) => (
-            <FeatureCard key={feature.title} feature={feature} />
+        <ul className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((feature, index) => (
+            <FeatureCard key={feature.title} feature={feature} index={index} />
           ))}
         </ul>
       </div>

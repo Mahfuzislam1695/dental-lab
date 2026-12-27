@@ -213,6 +213,43 @@ export const AUDIENCES: readonly Audience[] = [
   },
 ];
 
+export interface Faq {
+  question: string;
+  answer: string;
+}
+
+export const FAQS: readonly Faq[] = [
+  {
+    question: "Who is it for?",
+    answer:
+      "For two kinds of dental lab: client labs that send work out, and service labs that do the work. Each signs up with its own account and invites its employees.",
+  },
+  {
+    question: "What can I attach to an order?",
+    answer:
+      "The prescription, photos and documents as PDF, JPG or PNG, and 3D scans as STL, PLY or OBJ, up to 50 MB per file. On plans with the scan viewer, scans open in 3D in the browser.",
+  },
+  {
+    question: "What does the service lab see?",
+    answer:
+      "The order number, the prescription details for each tooth, the files and the chat. Patient and dentist names and what the client lab paid stay hidden from the service lab.",
+  },
+  {
+    question: "How does a rush order work?",
+    answer:
+      "Choosing rush halves the turnaround time of the order. The rush fee is shown in the price before you pay.",
+  },
+  {
+    question: "How do I know where my order stands?",
+    answer:
+      "Every order shows its status from Assigned to Completed, an activity log of each change and its own chat. You are notified about changes, and deliveries by courier carry the tracking number.",
+  },
+  {
+    question: "Can I change my plan later?",
+    answer: "Yes. A lab admin can switch plans on the Billing page at any time.",
+  },
+];
+
 /** Empty when no support address is configured. */
 export const SUPPORT_EMAIL: string = siteConfig.supportEmail;
 
