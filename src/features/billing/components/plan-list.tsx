@@ -4,12 +4,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import type { CardDetails } from "@/components/shared/card-form";
-import { PLANS } from "@/config/plans";
 import { isApiError } from "@/lib/api-error";
 import { formatMoney } from "@/lib/format";
-import type { Plan, PlanId } from "@/types/billing";
+import type { PaymentMethod, Plan, PlanId } from "@/types/billing";
 
-import { useChangePlanMutation } from "../queries";
+import { useChangePlanMutation, usePlansQuery } from "../queries";
 import { ConfirmPlanDialog } from "./confirm-plan-dialog";
 import { PlanCard } from "./plan-card";
 import { PlanPaymentDialog } from "./plan-payment-dialog";
@@ -17,13 +16,16 @@ import { PlanPaymentDialog } from "./plan-payment-dialog";
 interface PlanListProps {
   currentPlanId: PlanId;
   currency: string;
+  /** The card on file, which pays for a paid plan without being typed in again. */
+  paymentMethod: PaymentMethod | null;
 }
 
 /**
  * Every plan on offer, side by side. Switching to a free plan asks for a
  * confirmation; a paid plan takes the card payment for the current month.
  */
-export function PlanList({ currentPlanId, currency }: PlanListProps) {
+export function PlanList({ currentPlanId, currency, paymentMethod }: PlanListProps) {
+  const { data: plans = [] } = usePlansQuery();
   // The target outlives `open` so the dialog keeps its text while it closes.
   const [target, setTarget] = useState<Plan | null>(null);
   const [open, setOpen] = useState(false);
@@ -53,6 +55,13 @@ export function PlanList({ currentPlanId, currency }: PlanListProps) {
         onError: (error) => {
           if (isApiError(error, "CARD_DECLINED")) {
             setDeclineMessage("Your card was declined. Please try another card.");
+            if (paymentMethod) {
+              toast.error("The card on file was declined. Replace it under Payment method.");
+              setOpen(false);
+            }
+          } else if (isApiError(error, "EMAIL_NOT_VERIFIED")) {
+            toast.error("Confirm your email address first. The link is in the notice at the top.");
+            setOpen(false);
           } else if (isApiError(error, "PLAN_LIMIT")) {
             toast.error(
               `Your lab has more employees than the ${plan.name} plan allows. Remove employee accounts first, or choose a larger plan.`
@@ -69,7 +78,7 @@ export function PlanList({ currentPlanId, currency }: PlanListProps) {
   return (
     <>
       <ul className="grid gap-4 md:grid-cols-3">
-        {PLANS.map((plan) => (
+        {plans.map((plan) => (
           <li key={plan.id} className="flex">
             <PlanCard
               plan={plan}
@@ -81,7 +90,7 @@ export function PlanList({ currentPlanId, currency }: PlanListProps) {
         ))}
       </ul>
       {target &&
-        (target.monthlyPrice > 0 ? (
+        (target.monthlyPrice > 0 && !paymentMethod ? (
           <PlanPaymentDialog
             planName={target.name}
             payLabel={`Pay ${formatMoney(target.monthlyPrice, currency)}`}
@@ -94,6 +103,14 @@ export function PlanList({ currentPlanId, currency }: PlanListProps) {
         ) : (
           <ConfirmPlanDialog
             planName={target.name}
+            charge={
+              target.monthlyPrice > 0 && paymentMethod
+                ? {
+                    amount: formatMoney(target.monthlyPrice, currency),
+                    card: `${paymentMethod.brand} •••• ${paymentMethod.last4}`,
+                  }
+                : undefined
+            }
             open={open}
             onOpenChange={onOpenChange}
             pending={isPending}

@@ -10,7 +10,8 @@ import { fieldA11y } from "@/components/shared/form-field";
 import { GradientButton } from "@/components/shared/gradient-button";
 import { PasswordInput } from "@/components/shared/password-input";
 import { roundedInputClass } from "@/components/shared/rounded-input";
-import { DEFAULT_PLAN_ID, getPlan } from "@/config/plans";
+import { DEFAULT_PLAN_ID } from "@/config/plans";
+import { usePlansQuery } from "@/features/billing/queries";
 import { isApiError } from "@/lib/api-error";
 import { PLAN_IDS, type PlanId } from "@/types/billing";
 
@@ -29,6 +30,7 @@ function isPlanId(value: string | null): value is PlanId {
 export function SignupForm() {
   const router = useRouter();
   const signup = useSignupMutation();
+  const { data: plans = [] } = usePlansQuery();
 
   const form = useForm<SignupInput>({
     resolver: zodResolver(signupSchema),
@@ -60,7 +62,8 @@ export function SignupForm() {
     signup.mutate(values, {
       onSuccess: () => {
         // Every lab starts on the free plan; a paid plan begins when it is paid for in Billing.
-        const wantsPaidPlan = getPlan(values.planId).monthlyPrice > 0;
+        const chosen = plans.find((plan) => plan.id === values.planId);
+        const wantsPaidPlan = chosen !== undefined && chosen.monthlyPrice > 0;
         if (wantsPaidPlan) {
           toast.info("Your lab starts on the free plan. Finish the upgrade in Billing.");
         }

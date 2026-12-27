@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { PageCard } from "@/components/shared/page-card";
 import { ErrorState, LoadingState } from "@/components/shared/states";
 import { Separator } from "@/components/ui/separator";
+import { useCapability } from "@/features/billing/queries";
 import { useCurrentUser } from "@/features/auth/session-context";
 import { downloadCsv } from "@/lib/csv";
 import { toDateKey } from "@/lib/format";
@@ -28,6 +29,7 @@ import { OrdersHeading, type OrdersView } from "./orders-heading";
 export function OrdersDashboard() {
   const { userRole } = useCurrentUser();
   const showPatient = canSeePatient(userRole);
+  const canExport = useCapability("csvExport");
 
   const [today] = useState(() => new Date());
   const [view, setView] = useState<OrdersView>("grid");
@@ -67,6 +69,7 @@ export function OrdersDashboard() {
           onViewChange={setView}
           canAddOrder={canPlaceOrders(userRole)}
           onExport={filtered.length > 0 ? exportCsv : undefined}
+          exportLocked={canExport === false}
         />
         <OrderFilters
           search={search}
