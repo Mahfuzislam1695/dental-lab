@@ -173,6 +173,16 @@ attention, four figures that filter the list when pressed, a "Needs your attenti
 each of the next seven days. The top bar opens an order by its number from any page, and an
 order page shows a progress track with the next step in words.
 
+The other pages follow the same idea. The new-order form keeps a summary beside the fields with
+what is missing, the price and the earliest due date. List pages show counts, avatars and rows
+that open the record. A record page (`record-page.tsx`) starts with the record's name and key
+facts, then the edit form in a card. Analytics has a 3, 6 or 12 month switch and compares the
+current month with the one before; its bars use one colour (`chart-series`) chosen to read on
+both themes. Billing leads with the current plan and the next charge.
+
+Below 640 px the sidebar is a menu opened from the top bar (`useIsPhone` in
+`src/components/layout/use-is-compact.ts`); between 640 and 1024 px it is an icon rail.
+
 ## Not included yet
 
 Translations. Lists are filtered, sorted and paged in the browser; paging on the

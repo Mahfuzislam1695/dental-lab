@@ -83,9 +83,12 @@ The diagram shows the normal path. Platform staff can also correct a status by h
 
 #### Ordering
 
-- Order form with tooth chart, arch selection, price summary and card payment
+- Order form with tooth chart, arch selection and card payment
 - Standard or rush priority, with the earliest possible due date worked out from the services
-- Dashboard with counters, search, filters (status, rush, overdue), sorting, grid and table views, and spreadsheet (CSV) export
+- Order form in one view with a live summary: what is still missing, the price lines, the total and the earliest due date
+- Dashboard that says what to do next: orders that need attention, counters that filter the list, the split by status and the orders due on each of the next seven days
+- Search, filters (status, rush, overdue), sorting, grid and table views, and spreadsheet (CSV) export
+- Opening an order by its number from any page, and a progress track on each order with the next step in words
 - Printable work ticket and invoice
 
 #### Dental tools
@@ -93,7 +96,7 @@ The diagram shows the normal path. Platform staff can also correct a status by h
 - Detail forms for crown and bridge work and for implants, filled in per tooth
 - 3D viewer for STL, PLY and OBJ scans, directly in the browser
 - Tooth numbers shown in FDI, Universal or Palmer notation, chosen by each user
-- Patient records with case history, dentist records, and reusable lab specifications
+- Patient records with case history, dentist records, and reusable lab specifications; each record page opens with its key facts
 
 #### Communication
 
@@ -111,7 +114,7 @@ The diagram shows the normal path. Platform staff can also correct a status by h
 
 #### Money
 
-- Subscription plans with usage overview, card on file, monthly renewal, a grace period after a failed payment, and invoices
+- Subscription plans with usage overview, card on file, monthly renewal, a grace period after a failed payment, and invoices; the billing page shows the next charge, how much of each limit is left and what every other plan costs more or less
 - Plan features: analytics, CSV export and the 3D viewer are unlocked by plan
 - Payout status for service labs, without amounts
 - Payout report by month and lab, with paid and unpaid marking and CSV export
@@ -127,7 +130,7 @@ The diagram shows the normal path. Platform staff can also correct a status by h
 - Support inbox for messages from the contact form
 - Reassigning an open order to another service lab
 - Deleting labs, employees, patients, dentists and services that are not in use
-- Analytics: orders per month, orders by status, revenue or spend, top services, average turnaround and on-time rate
+- Analytics over 3, 6 or 12 months: orders and revenue or spend per month with the change against the month before, orders by status, top services, average turnaround and on-time rate
 
 #### Public site
 
@@ -135,6 +138,7 @@ The diagram shows the normal path. Platform staff can also correct a status by h
 - Terms of service, privacy policy, contact form and newsletter unsubscribe
 - One-time notice about what the site stores in the browser
 - Light and dark theme on every page, following the device or chosen by the user
+- One design for the landing page, the sign-in pages and the app, usable from phone width upwards; on a phone the menu opens from the top bar
 
 ### 4. Services and prices
 
@@ -319,9 +323,11 @@ Results of the checks run on 27 December 2026:
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | Type check (TypeScript, strict)            | No errors                                                                                        |
 | Lint (ESLint)                              | No findings                                                                                      |
-| Tests (Vitest)                             | 678 passed in 27 files, none failed                                                              |
+| Tests (Vitest)                             | 690 passed in 29 files, none failed                                                              |
 | Browser tests (Playwright, Chromium)       | 27 passed, none failed                                                                           |
 | Production build                           | Passed                                                                                           |
+| Text contrast (axe), light and dark        | No finding on 42 pages in either theme                                                           |
+| Phone width (390 px)                       | None of 41 pages is wider than the screen                                                        |
 | Lighthouse on `/home` and `/login`, mobile | 100 for accessibility, best practices and SEO (measured on 25 December 2026, not repeated since) |
 
 The tests cover the business logic and the data rules: prices, due dates, status changes, access per role, plan limits, sign-in and payouts. The browser tests in `e2e/` walk through the main journeys in Chromium against the production build. The CI workflow runs lint, type check, tests and build on every push to `main` and on pull requests; the browser tests are run with `yarn test:e2e` and are not part of the workflow yet.
@@ -368,6 +374,7 @@ Open <http://localhost:3000/home>. The demo accounts for every role and the test
 | Privacy policy and terms   | Draft       | Template texts with a "draft" notice until a lawyer has reviewed them (`src/config/legal.ts`)            |
 | Remakes                    | Done        | Free remake by the same lab within the remake period; the rule is a default the owner should confirm     |
 | Dark theme                 | Done        | Follows the device or the user's choice; printed pages stay light                                        |
+| Phone layout               | Done        | Checked at 390 px; wide tables scroll sideways inside their card. Tablet widths were not checked         |
 | Translations               | Not built   | Need a choice of languages                                                                               |
 | Paging on the server       | Not built   | Lists are paged in the browser; comes with the backend                                                   |
 | Sign-in for dentists       | Not built   | Needs a decision on the roles                                                                            |

@@ -8,15 +8,15 @@ export interface Crumb {
   href?: string;
 }
 
-/** Trail of links shown under page headings. Stacks on small screens. */
+/** Trail of links shown under page headings. Wraps on small screens. */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="flex items-center gap-1 text-sm text-label max-md:flex-col max-md:items-start">
+      <ol className="flex flex-wrap items-center gap-1 text-sm text-label">
         {items.map(({ label, href }, index) => (
           <Fragment key={label}>
             {index > 0 && (
-              <li aria-hidden className="max-md:hidden">
+              <li aria-hidden>
                 <ChevronRight className="size-4" />
               </li>
             )}

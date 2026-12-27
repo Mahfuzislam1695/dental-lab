@@ -98,7 +98,7 @@ export function OrdersDashboard() {
       <div className="mt-4">
         <OrderStats orders={all} showCreated={forServiceLab} today={today} onSelect={showOrders} />
       </div>
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
         <AttentionPanel items={attention} showPatient={showPatient} today={today} />
         <PipelinePanel orders={all} onSelect={(next) => showOrders(next, "all")} today={today} />
       </div>
