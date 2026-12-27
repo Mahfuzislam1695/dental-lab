@@ -65,9 +65,7 @@ export function ServiceOptionsForm({
       )}
       <TextField<ServiceOptions> name="note" label="Others/Comments/Notes" />
       <div className="mt-6 flex justify-end">
-        <SolidButton type="submit" variant="outline">
-          Add Service
-        </SolidButton>
+        <SolidButton type="submit">Add Service</SolidButton>
       </div>
     </form>
   );

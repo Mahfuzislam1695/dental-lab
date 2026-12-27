@@ -6,14 +6,12 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { PrescriptionFields } from "@/components/order-forms/prescription-fields";
-import { SectionDivider } from "@/components/order-forms/section-divider";
 import { hasDetailForms } from "@/components/order-forms/teeth-details-editor";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { PageCard } from "@/components/shared/page-card";
 import { PageHeading } from "@/components/shared/page-heading";
 import { SolidButton } from "@/components/shared/solid-button";
-import { Separator } from "@/components/ui/separator";
 import { getEarliestDueDate, getTurnaroundDays } from "@/features/orders/due-date";
+import { getOrderQuote } from "@/features/orders/pricing";
 import { useProductsQuery } from "@/features/pricing/queries";
 import { useSettingsQuery } from "@/features/settings/queries";
 import { formatDateKey } from "@/lib/format";
@@ -22,9 +20,12 @@ import { orderFormSchema, type OrderFormValues } from "../schemas";
 import { useOrderWizardStore } from "../store";
 import { Confirmation } from "./confirmation";
 import { DeliveryFields } from "./delivery-fields";
+import { OrderSummary } from "./order-summary";
 import { ServicePicker } from "./service-picker";
 import { TeethDetails } from "./teeth-details";
 import { UploadFields } from "./upload-fields";
+import { WizardSection } from "./wizard-section";
+import { WizardSteps } from "./wizard-steps";
 
 /**
  * The service picker and the detail panels contain forms of their own, so the
@@ -41,6 +42,7 @@ export function OrderFormStep() {
   const [today] = useState(() => new Date());
   const services = useOrderWizardStore((state) => state.services);
   const submitForm = useOrderWizardStore((state) => state.submitForm);
+  const fileCount = useOrderWizardStore((state) => state.files.length);
   const { data: products = [] } = useProductsQuery();
   const { data: settings } = useSettingsQuery();
 
@@ -74,49 +76,88 @@ export function OrderFormStep() {
     submitForm(values);
   };
 
+  const [dentistId, patientId, dueDate] = useWatch({
+    control: form.control,
+    name: ["dentistId", "patientId", "dueDate"],
+  });
+  const rushFeePercent = settings?.rushFeePercent ?? DEFAULT_RUSH_FEE_PERCENT;
+  const quote = getOrderQuote(services, priority, rushFeePercent);
+  const checks = [
+    { label: "Dentist chosen", done: Boolean(dentistId) },
+    { label: "Patient chosen", done: Boolean(patientId) },
+    { label: "At least one service added", done: services.length > 0 },
+    { label: "Due date set", done: dueDate !== "" && dueDate >= earliestDueDate },
+  ];
+
   return (
-    <PageCard>
-      <PageHeading title="Add new order" />
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Add new order" }]} />
-      <Separator className="mt-2 mb-4" />
+    <div className="mt-4 pb-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Add new order" }]} />
+          <PageHeading title="Add new order" />
+        </div>
+        <WizardSteps current={0} />
+      </div>
 
-      <FormProvider {...form}>
-        <form id={FORM_ID} onSubmit={form.handleSubmit(onSubmit)} noValidate>
-          <PrescriptionFields />
-          <UploadFields />
-        </form>
-      </FormProvider>
+      <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <FormProvider {...form}>
+            <form
+              id={FORM_ID}
+              onSubmit={form.handleSubmit(onSubmit)}
+              noValidate
+              className="flex flex-col gap-4"
+            >
+              <WizardSection step={1} of={4}>
+                <PrescriptionFields />
+              </WizardSection>
+              <WizardSection step={2} of={4}>
+                <UploadFields />
+              </WizardSection>
+            </form>
+          </FormProvider>
 
-      <ServicePicker />
-      <SectionDivider className="mt-4 mb-2" />
+          <WizardSection step={3} of={4}>
+            <ServicePicker />
+          </WizardSection>
 
-      {/* Below the services, which decide the earliest due date. Bound to the form by id. */}
-      <FormProvider {...form}>
-        <DeliveryFields
+          {/* Below the services, which decide the earliest due date. Bound to the form by id. */}
+          <WizardSection step={4} of={4}>
+            <FormProvider {...form}>
+              <DeliveryFields
+                earliestDueDate={earliestDueDate}
+                turnaroundDays={turnaroundDays}
+                rushFeePercent={rushFeePercent}
+              />
+            </FormProvider>
+          </WizardSection>
+
+          {showDetails && canAddDetails && (
+            <div className="rounded-2xl border border-rule bg-surface p-6 shadow-paper max-sm:p-4">
+              <TeethDetails />
+              <Confirmation />
+            </div>
+          )}
+        </div>
+
+        <OrderSummary
+          quote={quote}
+          currency={settings?.currency ?? "USD"}
+          checks={checks}
+          fileCount={fileCount}
           earliestDueDate={earliestDueDate}
           turnaroundDays={turnaroundDays}
-          rushFeePercent={settings?.rushFeePercent ?? DEFAULT_RUSH_FEE_PERCENT}
-        />
-      </FormProvider>
-      <SectionDivider className="mt-4 mb-2" />
-
-      {showDetails && canAddDetails && (
-        <>
-          <TeethDetails />
-          <Confirmation />
-        </>
-      )}
-
-      <div className="my-8 flex flex-row-reverse gap-4">
-        <SolidButton type="submit" form={FORM_ID}>
-          Continue to payment
-        </SolidButton>
-        {!showDetails && canAddDetails && (
-          <SolidButton variant="outline" onClick={() => setShowDetails(true)}>
-            Add more details
+        >
+          <SolidButton type="submit" form={FORM_ID}>
+            Continue to payment
           </SolidButton>
-        )}
+          {!showDetails && canAddDetails && (
+            <SolidButton variant="outline" onClick={() => setShowDetails(true)}>
+              Add more details
+            </SolidButton>
+          )}
+        </OrderSummary>
       </div>
-    </PageCard>
+    </div>
   );
 }
