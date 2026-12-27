@@ -1,5 +1,6 @@
 import { Mail } from "lucide-react";
 
+import { ThemeMenu } from "@/components/shared/theme-menu";
 import { siteConfig } from "@/config/site";
 
 import { FOOTER_LINK_GROUPS, SOCIAL_LINKS, SUPPORT_EMAIL } from "../content";
@@ -8,7 +9,21 @@ import { NewsletterSignup } from "./newsletter-signup";
 
 const headingClass = "text-sm font-semibold tracking-wider uppercase";
 
-export function SiteFooter() {
+interface SiteFooterProps {
+  /** False on the other public pages, where section links have to lead to the landing page. */
+  onLandingPage?: boolean;
+}
+
+export function SiteFooter({ onLandingPage = true }: SiteFooterProps) {
+  const groups = onLandingPage
+    ? FOOTER_LINK_GROUPS
+    : FOOTER_LINK_GROUPS.map((group) => ({
+        ...group,
+        links: group.links.map((link) =>
+          link.href.startsWith("#") ? { ...link, href: `/home${link.href}` } : link
+        ),
+      }));
+
   return (
     <footer className="bg-linear-to-r from-[#642866] to-[#6e44ff] text-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
@@ -17,8 +32,8 @@ export function SiteFooter() {
             <h2 className={headingClass}>Subscribe to our newsletter for product updates</h2>
             <NewsletterSignup />
           </div>
-          <div className="mt-12 grid grid-cols-2 gap-8 xl:col-span-2 xl:mt-0">
-            {FOOTER_LINK_GROUPS.map((group) => (
+          <div className="mt-12 grid grid-cols-2 gap-8 sm:grid-cols-3 xl:col-span-2 xl:mt-0">
+            {groups.map((group) => (
               <FooterLinkList key={group.title} group={group} />
             ))}
           </div>
@@ -51,9 +66,12 @@ export function SiteFooter() {
               ))}
             </ul>
           )}
-          <p className="text-base leading-6 text-white md:order-1">
-            © {siteConfig.name}. All rights reserved.
-          </p>
+          <div className="flex flex-wrap items-center gap-4 md:order-1">
+            <p className="text-base leading-6 text-white">
+              © {siteConfig.name}. All rights reserved.
+            </p>
+            <ThemeMenu className="border border-white/60 bg-transparent text-white hover:bg-white/15 focus-visible:outline-white" />
+          </div>
         </div>
       </div>
     </footer>

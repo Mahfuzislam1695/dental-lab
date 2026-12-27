@@ -123,6 +123,8 @@ function getClientTools({ status, messages }: Omit<StatusContext, "role">): Stat
 
   switch (status) {
     case "ASSIGNED":
+      // Nothing has been made yet, so the client lab can still take the order back.
+      return { ...tools, notice: NO_STATUS_MESSAGE, canCancel: true };
     case "IN PROCESS":
       return { ...tools, notice: NO_STATUS_MESSAGE };
     case "PENDING":

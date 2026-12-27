@@ -11,7 +11,7 @@ export function PrintToolbar({ orderId }: { orderId: number }) {
     <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
       <Link
         href={`/order/${orderId}`}
-        className="inline-flex items-center gap-1 font-medium text-brand-solid hover:underline"
+        className="inline-flex items-center gap-1 font-medium text-brand-solid-fg hover:underline"
       >
         <ArrowLeft aria-hidden className="size-4" />
         Back to order

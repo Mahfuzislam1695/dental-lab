@@ -96,7 +96,7 @@ export function DataTable<TData extends RowData>({
   };
 
   return (
-    <div className="rounded bg-white shadow-paper">
+    <div className="rounded bg-surface shadow-paper">
       <Table aria-label={label} className="min-w-162.5 text-sm">
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (

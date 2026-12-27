@@ -17,8 +17,8 @@ export function InvoiceTotals({ payment, formatAmount }: InvoiceTotalsProps) {
           <dd className="text-right">{formatAmount(payment.rushFee)}</dd>
         </>
       )}
-      <dt className="border-t-2 border-black pt-1 text-base font-bold">Total</dt>
-      <dd className="border-t-2 border-black pt-1 text-right text-base font-bold">
+      <dt className="border-t-2 border-strong pt-1 text-base font-bold">Total</dt>
+      <dd className="border-t-2 border-strong pt-1 text-right text-base font-bold">
         {formatAmount(payment.amount)}
       </dd>
     </dl>

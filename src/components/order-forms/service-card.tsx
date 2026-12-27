@@ -20,7 +20,7 @@ export function ServiceCard({ service, onRemove }: ServiceCardProps) {
   return (
     <li className="relative border border-service-border bg-service p-2">
       <p className="w-3/4">
-        {target} - <span className="text-brand">{service.productName}</span>
+        {target} - <span className="text-brand-fg">{service.productName}</span>
       </p>
       {(service.serviceType || service.brand_type) && (
         <dl className="my-2 grid gap-x-2 gap-y-2 sm:grid-cols-12">
@@ -42,7 +42,7 @@ export function ServiceCard({ service, onRemove }: ServiceCardProps) {
           type="button"
           aria-label={`Remove ${target}`}
           onClick={onRemove}
-          className="absolute top-1 right-1 flex size-7 items-center justify-center rounded-full text-black/55 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-ring"
+          className="absolute top-1 right-1 flex size-7 items-center justify-center rounded-full text-strong/55 transition-colors hover:bg-strong/5 focus-visible:outline-2 focus-visible:outline-ring"
         >
           <Trash2 className="size-4.5" />
         </button>

@@ -77,3 +77,12 @@ export const changePasswordSchema = changePasswordFormSchema.refine(
 );
 
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+/** One switch per kind of order notification. */
+export const notificationPreferencesSchema = z.object({
+  order_created: z.boolean(),
+  status_changed: z.boolean(),
+  message: z.boolean(),
+  order_cancelled: z.boolean(),
+});
+export type NotificationPreferencesInput = z.infer<typeof notificationPreferencesSchema>;

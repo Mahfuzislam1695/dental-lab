@@ -15,8 +15,12 @@ export const ACCESS_GROUPS = {
   admin: ["admin", "serviceAdmin", "clientAdmin"],
   /** Everyone who may place orders: platform staff and client labs. */
   client: ["admin", "employee", "clientAdmin", "clientEmployee"],
+  /** Platform staff: the platform admin and its employees. */
+  platform: ["admin", "employee"],
   /** Platform admin only. */
   superAdmin: ["admin"],
+  /** The account of a service lab, which is paid for completed work. */
+  serviceLab: ["serviceAdmin"],
   /** The account of a lab itself, which owns its subscription. */
   labAdmin: ["clientAdmin", "serviceAdmin"],
 } as const satisfies Record<string, readonly UserRole[]>;

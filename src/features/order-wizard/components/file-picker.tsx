@@ -22,7 +22,7 @@ export function FilePicker({
         "mr-2 inline-block cursor-pointer rounded-lg border border-azure px-3 py-1.5 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
         variant === "solid"
           ? "bg-azure text-white hover:bg-azure-hover"
-          : "bg-pale-button text-black hover:bg-panel-closed"
+          : "bg-pale-button text-strong hover:bg-panel-closed"
       )}
     >
       {label}

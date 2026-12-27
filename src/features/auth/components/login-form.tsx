@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -21,6 +22,7 @@ const LOGIN_ERRORS: Partial<Record<ApiErrorCode, string>> = {
   WRONG_PASSWORD: "User email and Password is not correct",
   INACTIVE_USER: "User is inactive. Please contact support to activate your account.",
   ACCOUNT_LOCKED: "Too many failed attempts. Try again in a minute",
+  INVALID_TOKEN: "The code is not correct. Enter the current code of your authenticator app.",
 };
 
 interface LoginFormProps {
@@ -31,9 +33,12 @@ interface LoginFormProps {
 export function LoginForm({ values }: LoginFormProps) {
   const router = useRouter();
   const login = useLoginMutation();
+  // Accounts with two-step sign-in are asked for a code once the password was right.
+  const [needsCode, setNeedsCode] = useState(false);
   const {
     register,
     handleSubmit,
+    setFocus,
     formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -45,6 +50,12 @@ export function LoginForm({ values }: LoginFormProps) {
     login.mutate(input, {
       onSuccess: () => router.replace("/"),
       onError: (error) => {
+        if (isApiError(error, "MFA_REQUIRED")) {
+          setNeedsCode(true);
+          // The field is mounted by this state change; focus it once it exists.
+          setTimeout(() => setFocus("code"));
+          return;
+        }
         const message = isApiError(error) ? LOGIN_ERRORS[error.code] : undefined;
         toast.error(message ?? "Could not sign in. Please try again.");
       },
@@ -78,9 +89,24 @@ export function LoginForm({ values }: LoginFormProps) {
         <AuthLink href="/forgot-password">Forgot password?</AuthLink>
       </p>
 
+      {needsCode && (
+        <AuthField label="Authentication code*" htmlFor="code" error={errors.code?.message}>
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            placeholder="6-digit code from your authenticator app"
+            maxLength={6}
+            className={roundedInputClass}
+            {...fieldA11y("code", errors.code?.message)}
+            {...register("code")}
+          />
+        </AuthField>
+      )}
+
       <div className="mt-12 flex items-center justify-center">
         <GradientButton type="submit" loading={login.isPending}>
-          Login
+          {needsCode ? "Verify and sign in" : "Login"}
         </GradientButton>
       </div>
     </form>

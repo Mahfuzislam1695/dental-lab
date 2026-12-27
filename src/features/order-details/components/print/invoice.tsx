@@ -36,7 +36,7 @@ export function Invoice({ order }: { order: Order }) {
       <InvoiceTotals payment={paymentInfo} formatAmount={formatAmount} />
 
       {paymentInfo.refundedAt && (
-        <p className="border border-black px-3 py-2 font-semibold break-inside-avoid">
+        <p className="border border-strong px-3 py-2 font-semibold break-inside-avoid">
           Refunded on {formatDate(paymentInfo.refundedAt)}
           {paymentInfo.refundId && (
             <span className="font-normal wrap-anywhere"> · Refund ID {paymentInfo.refundId}</span>

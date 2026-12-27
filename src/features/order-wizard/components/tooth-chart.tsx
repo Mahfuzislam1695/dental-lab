@@ -50,7 +50,7 @@ export function ToothChart({ selected, locked, onToggle }: ToothChartProps) {
                   className={cn(
                     "w-full rounded border border-tooth-border text-center transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
                     numbering === "palmer" ? "text-[11px] leading-5" : "text-[13px]",
-                    isPicked ? "bg-brand text-white" : "bg-tooth text-black hover:bg-brand/15"
+                    isPicked ? "bg-brand text-white" : "bg-tooth text-strong hover:bg-brand/15"
                   )}
                 >
                   {label}

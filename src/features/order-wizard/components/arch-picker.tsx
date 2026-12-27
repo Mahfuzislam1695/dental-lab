@@ -32,7 +32,7 @@ export function ArchPicker({ selected, locked, onToggle }: ArchPickerProps) {
             onClick={() => onToggle(code)}
             className={cn(
               "rounded border border-tooth-border px-4 py-3 text-center font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
-              isPicked ? "bg-brand text-white" : "bg-tooth text-black hover:bg-brand/15"
+              isPicked ? "bg-brand text-white" : "bg-tooth text-strong hover:bg-brand/15"
             )}
           >
             {ARCH_LABELS[arch]}

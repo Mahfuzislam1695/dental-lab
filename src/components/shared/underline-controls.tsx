@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
  * can be spread straight onto them.
  */
 const underline =
-  "w-full border-0 border-b border-black/40 bg-transparent px-0 pt-1 pb-1.25 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-black/85 focus:border-b-2 focus:border-primary focus:pb-1 disabled:cursor-not-allowed disabled:border-dotted disabled:text-foreground/40 aria-invalid:border-destructive";
+  "w-full border-0 border-b border-strong/40 bg-transparent px-0 pt-1 pb-1.25 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-strong/85 focus:border-b-2 focus:border-primary focus:pb-1 disabled:cursor-not-allowed disabled:border-dotted disabled:text-foreground/40 aria-invalid:border-destructive";
 
 export function UnderlineInput({
   className,

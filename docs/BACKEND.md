@@ -30,6 +30,7 @@ Conventions used below: role names (`admin`, `employee`, `clientAdmin`, `clientE
 15. [Testing, CI/CD, deployment, observability](#15-testing-cicd-deployment-observability)
 16. [Frontend integration guide](#16-frontend-integration-guide)
 17. [Open questions for the product owner](#17-open-questions-for-the-product-owner)
+18. [Frontend additions after this specification](#18-frontend-additions-after-this-specification)
 
 ---
 
@@ -56,7 +57,7 @@ The server must offer the same operations with the same inputs, outputs, error c
 
 | Concern                           | In the mock                                                                                                                               | On the server                                                                                |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Data                              | One JSON document in `localStorage` (`dental-lab:db:v2`), re-seeded when unreadable                                                       | PostgreSQL through Prisma                                                                    |
+| Data                              | One JSON document in `localStorage` (`dental-lab:db:v3`), re-seeded when unreadable                                                       | PostgreSQL through Prisma                                                                    |
 | Passwords                         | Stored and compared in plain text                                                                                                         | argon2id hashes; never returned, never logged                                                |
 | Session                           | Random string `mock.<id>` plus user id in `localStorage`, 12 h                                                                            | Opaque server-side session in an `HttpOnly` cookie, 12 h, revocable                          |
 | Password reset                    | Token stored in plain text; the "mail" is returned to the UI and shown on screen (`DemoInbox`)                                            | Token hashed at rest, sent by email only, uniform response                                   |
@@ -3905,3 +3906,158 @@ Decisions the code cannot answer. Each has a default the server implements until
 | 20  | **Onboarding of service labs.** Anyone can sign up as a service lab. Must the platform vet and approve a service lab before it receives orders? Who sets its capacity?                                                                                                                                                                                                                                                                               | Quality and fraud control; order content goes to these labs.                                                                   | A self-registered service lab has no capacity and receives nothing until a platform admin sets one, which acts as the approval (5.5).                                                                                                      |
 | 21  | **Editing after placement.** After checkout a client can change the patient, the dentist and the detail forms, but not the services, teeth, due date, priority, shipping method, comments or files. Should those be editable, and how are price differences then charged or refunded?                                                                                                                                                                | Order edit endpoint, payments.                                                                                                 | Only what exists (9.9). Additional files can be sent through the chat.                                                                                                                                                                     |
 | 22  | **Newsletter.** Is double opt-in required, where do the addresses go (an email marketing provider?), and how do people unsubscribe?                                                                                                                                                                                                                                                                                                                  | Consent law; integration.                                                                                                      | Addresses are stored in `NewsletterSubscriber` with a confirmation mail; nothing else is sent to them by this system.                                                                                                                      |
+
+---
+
+## 18. Frontend additions after this specification
+
+Sections 1 to 17 describe the frontend as it was when they were written. Since then the frontend
+gained the screens below, all on the demo data layer. Where this section and an earlier one
+disagree about what **the mock** does, this section is right; what **the server** has to do is
+unchanged unless a row says "new".
+
+### 18.1 What changed in the mock
+
+| Topic                | Before                               | Now                                                                                                                                                                     |
+| -------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storage key          | `dental-lab:db:v2`                   | `dental-lab:db:v3`                                                                                                                                                      |
+| Accounts by an admin | Temporary password shown once        | Invitation as in 5.6: `createEmployee()` and `createLab()` return `CreatedAccount` with the invitation link, shown on screen in place of the email (`InvitationDialog`) |
+| Email verification   | Not present                          | As in 5.5. `sendVerificationEmail()` returns the "mail" for the screen; paid plans and placing orders answer `EMAIL_NOT_VERIFIED` until confirmed                       |
+| Terms                | Not present                          | `signupSchema` and `acceptInvitationSchema` require `acceptTerms: true`; the account stores when the terms were accepted                                                |
+| Second factor        | Not present                          | TOTP as in 5.9 (`src/lib/totp.ts`, RFC 6238). Not yet in the mock: recovery codes, and the password check of `POST /auth/mfa/disable` (the mock asks for a code only)   |
+| Sessions             | One session per browser, not listed  | Listed and revocable as in 5.10                                                                                                                                         |
+| Audit log            | Not present                          | Written by the mock for sign-ins and administrative changes; page `/audit-log`                                                                                          |
+| Subscription         | One invoice on upgrade, no renewal   | Card on file, renewal each month, `past_due` with a grace period of `PAST_DUE_GRACE_DAYS` (7) and then a fall back to the free plan (`billing/limits.ts`)               |
+| Plans                | Constants in `src/config/plans.ts`   | Stored rows, seeded from the constants, editable by the platform admin; each plan has `capabilities`                                                                    |
+| File scan            | Not present                          | `OrderFile.scan` (`pending`, `clean`, `infected`); a file can be opened only when `isFileAvailable()`                                                                   |
+| `mustChangePassword` | Set for accounts created by an admin | No longer set by anything in the mock; the field and `PasswordGate` remain for the case described in 5.6                                                                |
+
+### 18.2 New functions and their endpoints
+
+Endpoints marked **new** are not in section 7 and have to be added to it. The others exist there.
+
+| File              | Function                                               | Endpoint                                                                      | Access                                  |
+| ----------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------- | --------------------------------------- |
+| `auth/api.ts`     | `sendVerificationEmail`                                | `POST /auth/email/verification` (5.5)                                         | any                                     |
+|                   | `verifyEmail`                                          | `POST /auth/email/verify` (5.5)                                               | public                                  |
+|                   | `getInvitation`, `acceptInvitation`                    | `GET /auth/invitations/{token}`, `POST /auth/invitations/accept`              | public                                  |
+|                   | `resendInvitation`                                     | **new** `POST /users/{id}/invitation`                                         | whoever may edit the account            |
+|                   | `unsubscribeNewsletter`                                | **new** `DELETE /newsletter/subscriptions` with `{ emailAddress }`            | public                                  |
+| `security/api.ts` | `setupMfa`, `enableMfa`, `disableMfa`                  | `/auth/mfa/*` (5.9)                                                           | any                                     |
+|                   | `listSessions`, `revokeSession`, `revokeOtherSessions` | `GET /auth/sessions`, `DELETE /auth/sessions/{id}`, `DELETE /auth/sessions`   | any                                     |
+| `audit/api.ts`    | `listAuditLogs`                                        | `GET /audit-logs` (7.19)                                                      | `admin`                                 |
+| `users/api.ts`    | `deleteEmployee`                                       | **new** `DELETE /users/{id}`                                                  | admin of the same lab                   |
+|                   | `updateNotificationPreferences`                        | **new** `PATCH /auth/me/notification-preferences`                             | any                                     |
+| `labs/api.ts`     | `deleteLab`                                            | **new** `DELETE /labs/{id}`                                                   | `admin`                                 |
+| `patients/api.ts` | `deletePatient`                                        | **new** `DELETE /patients/{id}`                                               | ordering roles                          |
+| `dentists/api.ts` | `deleteDentist`                                        | **new** `DELETE /dentists/{id}`                                               | ordering roles                          |
+| `pricing/api.ts`  | `deleteProduct`                                        | **new** `DELETE /products/{id}`                                               | `admin`                                 |
+| `orders/api.ts`   | `updateOrderRequest`                                   | **new** `PATCH /orders/{orderNumber}/request`                                 | client lab of the order, platform staff |
+|                   | `reassignOrder`                                        | **new** `POST /orders/{orderNumber}/reassign` with `{ serviceLabId, reason }` | platform staff                          |
+|                   | `getRemakeInfo`                                        | **new** `GET /orders/{orderNumber}/remake`                                    | whoever may read the order              |
+|                   | `requestRemake`                                        | **new** `POST /orders/{orderNumber}/remake` with `{ reason }`                 | client lab of the order, platform staff |
+| `billing/api.ts`  | `listPlans`                                            | `GET /plans` (7.15)                                                           | public                                  |
+|                   | `updatePlan`                                           | **new** `PATCH /plans/{id}`                                                   | `admin`                                 |
+|                   | `getEntitlements`                                      | **new** `GET /billing/entitlements`, or a field of `GET /auth/me`             | any                                     |
+|                   | `savePaymentMethod`, `removePaymentMethod`             | `POST /billing/setup-intent` and the Stripe customer portal (7.15, 16.5)      | lab admins                              |
+|                   | `getSubscriptionReport`                                | **new** `GET /billing/subscriptions`                                          | `admin`                                 |
+| `contact/api.ts`  | `sendContactMessage`                                   | **new** `POST /contact-messages`                                              | public                                  |
+|                   | `listContactMessages`, `deleteContactMessage`          | **new** `GET /contact-messages`, `DELETE /contact-messages/{id}`              | platform staff                          |
+
+The input of every function is validated by the zod schema beside it (`schemas.ts` of the
+feature); the server validates with the same schemas (7.1).
+
+### 18.3 Rules behind the new functions
+
+The mock enforces each of these in `api.ts`, and each has tests beside it. The server enforces
+them again. Three error codes were added to `src/lib/api-error.ts` and belong in section 8:
+`EMAIL_NOT_VERIFIED` (`403`), `FEATURE_LOCKED` (`403`) and `IN_USE` (`409`); `MFA_REQUIRED` is
+the one of 5.9.
+
+**Deleting records.** A record that other records depend on is not deleted; the mock answers
+`409 IN_USE` and the screens suggest switching it off instead:
+
+| Record   | Cannot be deleted when                                                                                              |
+| -------- | ------------------------------------------------------------------------------------------------------------------- |
+| Employee | Never blocked: an employee created by the caller can always be deleted; orders keep the name they recorded          |
+| Lab      | It has orders or subscription invoices. Deleting a lab deletes its employees, patients, dentists and specifications |
+| Patient  | An order refers to the patient                                                                                      |
+| Dentist  | An order refers to the dentist                                                                                      |
+| Service  | An order contains the service                                                                                       |
+
+On the server "delete" is the soft delete of 4.9 (`deletedAt`), not the removal of the row.
+
+**Cancelling.** A client lab may cancel its own order while the order is `ASSIGNED`, with a
+reason; the payment is refunded in full (9.5). Once the lab has started, only platform staff
+cancel. Service labs never cancel.
+
+**Changing the request.** While an order is `ASSIGNED`, its client lab and platform staff may
+change the due date, the comments, the shipping method and the attached files
+(`updateOrderRequestSchema`). The due date may not be earlier than the service allows (9.2).
+Teeth and services are not changed this way, because they set the price that was paid; for those
+the order is cancelled and placed again. After the lab has started the answer is
+`409 INVALID_TRANSITION`.
+
+**Reassigning.** Platform staff move an order that is `ASSIGNED`, `IN PROCESS` or `PENDING` to
+another active service lab with free capacity (`NO_CAPACITY` otherwise). The order returns to
+`ASSIGNED`, both labs are notified, and the order's activity shows a `reassigned` event with the
+reason. Capacity (9.3) is counted for the new lab from that moment.
+
+**Remakes.** Within `Settings.remakeWindowDays` (default 30, editable on `/settings`) after an
+order was completed, its client lab or platform staff may request one remake with a reason. The
+remake is a new order with the same patient, dentist, teeth, services and service lab, a total
+of zero and no payment, linked through `Order.remakeOf`; the original shows the link. A remake
+cannot itself be remade, and it pays the service lab nothing in the payout report. If the lab
+has no free capacity the answer is `NO_CAPACITY`. New on the server: columns `remakeOfId` and
+`remakeReason` on `Order`, `remakeWindowDays` on `Settings`, and the order event types
+`reassigned` and `remake_created`. Whether a remake is free in every case, and who pays the
+service lab for it, are business decisions; the rule here is the default.
+
+**Plan capabilities.** A plan lists `capabilities`: `analytics`, `csvExport`, `scanViewer`. The
+mock computes analytics and the CSV file in the browser, so there the gate is in the UI only
+(`useCapability`). On the server it must be enforced: `GET /analytics/*` and the export
+endpoints answer `403 FEATURE_LOCKED` when the caller's lab lacks the capability. Platform staff
+have every capability.
+
+**Editing plans.** `PATCH /plans/{id}` changes name, description, price, limits, capabilities
+and the selling points. Limits apply at once; a new price applies from the next renewal and is
+never charged for a period already paid. With Stripe, a price change creates a new Stripe Price
+and moves subscriptions at their renewal (10).
+
+**Renewal.** The mock renews when the app is opened: a due subscription with a card creates an
+invoice and a new period; without a usable card it becomes `past_due`, the lab's admins are
+notified, and after the grace period the lab moves to the free plan. On the server this is driven
+by Stripe webhooks (10) and not by a job of our own.
+
+**Notification preferences.** Per user, one switch each for new orders, status changes, messages
+and cancellations (`User.notificationPreferences`). A switched-off kind is not written to the
+bell and, on the server, not emailed. Security mail (password changed, new sign-in) is always
+sent.
+
+**File scan.** A new file is `pending` and cannot be opened; the mock marks it `clean` shortly
+afterwards, or `infected` when its name contains `eicar`, which stands in for the scanner of
+section 11.
+
+**Contact messages.** Public and unauthenticated: rate-limit by IP as for the newsletter (14),
+add a CAPTCHA if abuse appears, and treat the text as untrusted. The form asks people not to
+include patient data.
+
+### 18.4 Pages added
+
+`/verify-email`, `/accept-invitation`, `/terms`, `/privacy`, `/contact`, `/unsubscribe` (public);
+`/billing/invoice/[invoiceNo]`, `/payout-status`, `/subscriptions`, `/plans`, `/audit-log`,
+`/support` (signed in). The emails of 12 link to `/verify-email`, `/accept-invitation` and
+`/unsubscribe?email=...`.
+
+### 18.5 Client-side error reports
+
+`src/lib/report-error.ts` posts `{ message, stack, source, path, userAgent, occurredAt }` as JSON
+to `NEXT_PUBLIC_ERROR_REPORT_URL` when that is set. Either point it at the monitoring service of
+15.6 or add **new** `POST /client-errors` (public, rate-limited, body capped at 16 kB, stored as
+a log line only).
+
+### 18.6 Browser tests
+
+`e2e/` holds Playwright tests of the main journeys against the demo data. When a feature moves to
+the server they run against a seeded test environment (4.10) instead; the "mail" links they read
+from the screen then come from the mail catcher of the test environment.

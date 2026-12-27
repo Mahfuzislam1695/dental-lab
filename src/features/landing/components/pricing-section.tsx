@@ -1,7 +1,5 @@
-import { PLANS } from "@/config/plans";
-
 import { SECTION_IDS } from "../content";
-import { PlanCard } from "./plan-card";
+import { PricingPlans } from "./pricing-plans";
 
 export function PricingSection() {
   return (
@@ -15,14 +13,10 @@ export function PricingSection() {
         </h2>
         <p className="mt-2 text-gray-600">A plan for every size of lab</p>
         <p className="mt-2 text-sm text-gray-500">
-          Plans differ in the number of employee accounts and orders per month.
+          Plans differ in the number of employee accounts, orders per month and features.
         </p>
       </div>
-      <ul className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-        {PLANS.map((plan) => (
-          <PlanCard key={plan.id} plan={plan} />
-        ))}
-      </ul>
+      <PricingPlans />
     </section>
   );
 }

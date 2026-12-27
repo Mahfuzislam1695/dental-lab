@@ -16,6 +16,10 @@ export const API_ERROR_CODES = [
   "NO_CAPACITY",
   "CARD_DECLINED",
   "STORAGE_FULL",
+  "EMAIL_NOT_VERIFIED",
+  "MFA_REQUIRED",
+  "FEATURE_LOCKED",
+  "IN_USE",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

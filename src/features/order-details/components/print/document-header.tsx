@@ -11,7 +11,7 @@ interface DocumentHeaderProps {
 /** Letterhead of a printed document: who issued it, what it is and for which order. */
 export function DocumentHeader({ title, orderId, children }: DocumentHeaderProps) {
   return (
-    <header className="flex items-start justify-between gap-4 border-b-2 border-black pb-3">
+    <header className="flex items-start justify-between gap-4 border-b-2 border-strong pb-3">
       <div>
         <p className="text-lg font-bold">{siteConfig.name}</p>
         {siteConfig.supportEmail && <p>{siteConfig.supportEmail}</p>}

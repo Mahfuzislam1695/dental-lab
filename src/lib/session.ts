@@ -30,6 +30,11 @@ export function getSessionUserId(): string | null {
   return raw.slice(0, -USER_SUFFIX.length);
 }
 
+/** The token of this browser's session, or `null` when nobody is signed in. */
+export function getSessionToken(): string | null {
+  return getSessionUserId() === null ? null : localStorage.getItem(TOKEN_KEY);
+}
+
 export function startSession(userId: string, token: string): void {
   localStorage.setItem(USER_KEY, `${userId}${USER_SUFFIX}`);
   localStorage.setItem(TOKEN_KEY, token);

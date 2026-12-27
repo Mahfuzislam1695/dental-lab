@@ -9,6 +9,8 @@ import { useBillingQuery } from "../queries";
 import { BillingSection } from "./billing-section";
 import { CurrentPlanCard } from "./current-plan-card";
 import { InvoiceTable } from "./invoice-table";
+import { PastDueNotice } from "./past-due-notice";
+import { PaymentMethodCard } from "./payment-method-card";
 import { PlanList } from "./plan-list";
 import { UsageCard } from "./usage-card";
 
@@ -40,20 +42,22 @@ export function BillingPage() {
   return (
     <PageCard>
       <PageHeading title="Billing" />
+      <PastDueNotice subscription={overview.subscription} />
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <CurrentPlanCard
-          plan={overview.plan}
-          subscription={overview.subscription}
-          currency={currency}
-        />
+        <CurrentPlanCard overview={overview} currency={currency} />
         <UsageCard
           plan={overview.plan}
           seatsUsed={overview.seatsUsed}
           ordersThisMonth={overview.ordersThisMonth}
         />
+        <PaymentMethodCard overview={overview} />
       </div>
       <BillingSection title="Plans">
-        <PlanList currentPlanId={overview.plan.id} currency={currency} />
+        <PlanList
+          currentPlanId={overview.plan.id}
+          currency={currency}
+          paymentMethod={overview.paymentMethod}
+        />
       </BillingSection>
       <BillingSection title="Invoices">
         <InvoiceTable invoices={overview.invoices} />

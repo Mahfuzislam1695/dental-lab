@@ -1,11 +1,11 @@
 import { ApiError } from "@/lib/api-error";
 import type { Database } from "@/lib/mock/db";
-import { endSession, requireSessionUserId } from "@/lib/session";
+import { endSession, getSessionToken, requireSessionUserId } from "@/lib/session";
 import type { PublicUser, User } from "@/types/user";
 
 /** Strips credentials and sign-in bookkeeping before a user record leaves the data layer. */
 export function toPublicUser(user: User): PublicUser {
-  const { password, failedLogins, lockedUntil, ...publicUser } = user;
+  const { password, failedLogins, lockedUntil, mfaSecret, mfaPendingSecret, ...publicUser } = user;
   return publicUser;
 }
 
@@ -17,14 +17,23 @@ export function isAccountActive(db: Database, user: User): boolean {
   return owner?.status === "ACTIVE";
 }
 
+/** True while the browser's token names a session of this user that was not revoked or expired. */
+function hasOpenSession(db: Database, userId: string): boolean {
+  const token = getSessionToken();
+  return db.sessions.some(
+    (session) =>
+      session._id === token && session.userId === userId && new Date(session.expiresAt) > new Date()
+  );
+}
+
 /**
- * Resolves the signed-in user, ending the session if the account no longer
- * exists or was deactivated after signing in.
+ * Resolves the signed-in user, ending the session if it was revoked or the
+ * account no longer exists or was deactivated after signing in.
  */
 export function requireCurrentUser(db: Database): User {
   const userId = requireSessionUserId();
   const user = db.users.find((candidate) => candidate._id === userId);
-  if (!user || !isAccountActive(db, user)) {
+  if (!user || !isAccountActive(db, user) || !hasOpenSession(db, userId)) {
     endSession();
     throw new ApiError("UNAUTHORIZED", "You are not authorized");
   }

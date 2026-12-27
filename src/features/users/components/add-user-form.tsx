@@ -8,13 +8,11 @@ import { toast } from "sonner";
 
 import { FormSectionTitle } from "@/components/shared/form-field";
 import { FormActions, FormColumns } from "@/components/shared/form-layout";
+import { InvitationDialog } from "@/components/shared/invitation-dialog";
 import { ProfileFields } from "@/components/shared/profile-fields";
 import { SolidButton } from "@/components/shared/solid-button";
-import {
-  TemporaryPasswordDialog,
-  type TemporaryAccount,
-} from "@/components/shared/temporary-password-dialog";
 import { useCurrentUser } from "@/features/auth/session-context";
+import type { DemoMail } from "@/lib/mock/accounts";
 import { isApiError, type ApiErrorCode } from "@/lib/api-error";
 import { getCreatableEmployeeRole } from "@/lib/roles";
 
@@ -31,7 +29,7 @@ export function AddUserForm() {
   const router = useRouter();
   const { userRole } = useCurrentUser();
   const createEmployee = useCreateEmployeeMutation();
-  const [created, setCreated] = useState<TemporaryAccount | null>(null);
+  const [created, setCreated] = useState<DemoMail | null>(null);
   // Each kind of admin can create exactly one kind of employee.
   const employeeRole = getCreatableEmployeeRole(userRole);
 
@@ -47,9 +45,8 @@ export function AddUserForm() {
 
   const onSubmit = (values: CreateEmployeeInput) => {
     createEmployee.mutate(values, {
-      // The list opens once the temporary password has been noted.
-      onSuccess: ({ account, temporaryPassword }) =>
-        setCreated({ emailAddress: account.emailAddress, temporaryPassword }),
+      // The list opens once the invitation has been noted.
+      onSuccess: ({ invitation }) => setCreated(invitation),
       onError: (error) => {
         const message = isApiError(error) ? CREATE_ERRORS[error.code] : undefined;
         toast.error(message ?? "Couldn't Add the User");
@@ -74,9 +71,9 @@ export function AddUserForm() {
         </FormActions>
       </form>
       {created && (
-        <TemporaryPasswordDialog
-          key={created.temporaryPassword}
-          account={created}
+        <InvitationDialog
+          key={created.path}
+          invitation={created}
           onDone={() => router.push("/users")}
         />
       )}

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { ThemeMenu } from "@/components/shared/theme-menu";
+import { EmailVerificationBanner } from "@/features/auth/components/email-verification-banner";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import { cn } from "@/lib/utils";
 
@@ -29,9 +31,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           collapsed ? "pl-24" : "pl-60"
         )}
       >
-        <header className="flex h-9 shrink-0 items-center justify-end print:hidden">
+        <header className="flex h-9 shrink-0 items-center justify-end gap-2 print:hidden">
+          <ThemeMenu />
           <NotificationBell />
         </header>
+        <EmailVerificationBanner />
         <main className="min-w-0 flex-1">{children}</main>
       </div>
     </div>

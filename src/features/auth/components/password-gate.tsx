@@ -26,7 +26,7 @@ export function PasswordGate({ form, children }: PasswordGateProps) {
     <main className="min-h-screen bg-app px-4 py-6">
       <p
         role="status"
-        className="mb-6 ml-4 max-w-xl rounded-lg border border-rule bg-white px-4 py-3 text-sm text-ink"
+        className="mb-6 ml-4 max-w-xl rounded-lg border border-rule bg-surface px-4 py-3 text-sm text-ink"
       >
         Your account uses a temporary password. Choose your own password to continue.
       </p>

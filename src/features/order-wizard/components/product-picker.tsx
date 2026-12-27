@@ -30,7 +30,7 @@ export function ProductPicker({ products, currency, onProductChange }: ProductPi
         if (offered.length === 0) return null;
         return (
           <fieldset key={category}>
-            <legend className="text-black/60">{CATEGORY_LABELS[category]}</legend>
+            <legend className="text-strong/60">{CATEGORY_LABELS[category]}</legend>
             <div className="grid gap-x-4 sm:grid-cols-2">
               {offered.map((product) => (
                 <label key={product._id} className="flex cursor-pointer items-start gap-2 py-1.5">

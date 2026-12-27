@@ -5,11 +5,12 @@ import { useEffect } from "react";
 import { PageCard } from "@/components/shared/page-card";
 import { SolidButton } from "@/components/shared/solid-button";
 import { ErrorState } from "@/components/shared/states";
+import { reportError } from "@/lib/report-error";
 
 /** Shown inside the app shell when a signed-in page fails to render. */
 export default function DashboardError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
-    console.error(error);
+    reportError(error, "dashboard-boundary");
   }, [error]);
 
   return (

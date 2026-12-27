@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isArchCode, isToothCode } from "@/lib/teeth";
 import {
   FILE_KINDS,
+  FILE_SCAN_STATUSES,
   ORDER_PRIORITIES,
   ORDER_STATUSES,
   PAYOUT_STATUSES,
@@ -108,6 +109,7 @@ export const orderFileSchema = z.object({
   type: z.string(),
   kind: z.enum(FILE_KINDS),
   url: z.string().optional(),
+  scan: z.enum(FILE_SCAN_STATUSES).optional(),
 });
 
 const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Due date is required");
@@ -158,3 +160,30 @@ export const cancelOrderSchema = z.object({
 export type CancelOrderInput = z.infer<typeof cancelOrderSchema>;
 
 export const payoutStatusSchema = z.enum(PAYOUT_STATUSES);
+
+/** What a client lab may still change about its request before the service lab starts. */
+export const updateOrderRequestSchema = z.object({
+  prescriptionComments: z.string(),
+  dueDate: dateKey,
+  shippingMethod: z.enum(SHIPPING_METHODS),
+  files: z.array(orderFileSchema),
+});
+
+export type UpdateOrderRequestInput = z.infer<typeof updateOrderRequestSchema>;
+
+export const reassignOrderSchema = z.object({
+  serviceLabId: z.string().min(1, "Service lab is required"),
+});
+
+export type ReassignOrderInput = z.infer<typeof reassignOrderSchema>;
+
+export const remakeSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(1, "Reason is required")
+    .min(10, "Please describe the problem in at least 10 characters")
+    .max(1000, "Reason is too long"),
+});
+
+export type RemakeInput = z.infer<typeof remakeSchema>;

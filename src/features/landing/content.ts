@@ -53,9 +53,16 @@ export interface NavLinkGroup {
   links: readonly NavLink[];
 }
 
+export const LEGAL_LINKS: readonly NavLink[] = [
+  { label: "Contact", href: "/contact" },
+  { label: "Terms of Service", href: "/terms" },
+  { label: "Privacy Policy", href: "/privacy" },
+];
+
 export const FOOTER_LINK_GROUPS: readonly NavLinkGroup[] = [
   { title: "Product", links: SECTION_LINKS },
   { title: "Account", links: ACCOUNT_LINKS },
+  { title: "Company", links: LEGAL_LINKS },
 ];
 
 export interface ProcessStep {
@@ -102,11 +109,23 @@ export interface WorkType {
   label: string;
   image: string;
   alt: string;
+  /** Drawn in black lines, so the picture is turned white on the dark theme. */
+  lineDrawing?: boolean;
 }
 
 export const WORK_TYPES: readonly WorkType[] = [
-  { label: "Crowns", image: "/assets/dental-crown.png", alt: "Illustration of a dental crown" },
-  { label: "Bridges", image: "/assets/bridge.png", alt: "Illustration of a dental bridge" },
+  {
+    label: "Crowns",
+    image: "/assets/dental-crown.png",
+    alt: "Illustration of a dental crown",
+    lineDrawing: true,
+  },
+  {
+    label: "Bridges",
+    image: "/assets/bridge.png",
+    alt: "Illustration of a dental bridge",
+    lineDrawing: true,
+  },
   { label: "Implants", image: "/assets/implant.png", alt: "Illustration of a dental implant" },
 ];
 

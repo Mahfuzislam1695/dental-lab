@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { AccountStatusField } from "@/components/shared/account-status-field";
 import { AddressFields } from "@/components/shared/address-fields";
+import { DeleteRecordButton } from "@/components/shared/delete-record-button";
 import { FormSectionTitle } from "@/components/shared/form-field";
 import { FormActions, FormColumns } from "@/components/shared/form-layout";
 import { ProfileFields } from "@/components/shared/profile-fields";
@@ -14,7 +15,7 @@ import { SolidButton } from "@/components/shared/solid-button";
 import { isApiError } from "@/lib/api-error";
 
 import type { Lab } from "../api";
-import { useUpdateLabMutation } from "../queries";
+import { useDeleteLabMutation, useUpdateLabMutation } from "../queries";
 import { updateLabSchema, type UpdateLabInput } from "../schemas";
 import { LabCapacityField } from "./lab-fields";
 
@@ -22,6 +23,7 @@ import { LabCapacityField } from "./lab-fields";
 export function UpdateLabForm({ lab }: { lab: Lab & { userRole: UpdateLabInput["userRole"] } }) {
   const router = useRouter();
   const updateLab = useUpdateLabMutation(lab._id);
+  const deleteLab = useDeleteLabMutation();
 
   const form = useForm<UpdateLabInput>({
     resolver: zodResolver(updateLabSchema),
@@ -71,6 +73,15 @@ export function UpdateLabForm({ lab }: { lab: Lab & { userRole: UpdateLabInput["
           <SolidButton type="submit" loading={updateLab.isPending}>
             Update Lab
           </SolidButton>
+          <DeleteRecordButton
+            label="Delete lab"
+            question={`Delete ${lab.firstName}?`}
+            description="The lab is removed with its employees, patients, dentists and specifications. A lab that has orders or invoices cannot be deleted; set it to inactive instead."
+            onDelete={() => deleteLab.mutateAsync(lab._id)}
+            successMessage="Successfully deleted the Lab"
+            inUseMessage="This lab has orders or invoices. Set it to inactive instead."
+            redirectTo="/lab"
+          />
         </FormActions>
       </form>
     </FormProvider>

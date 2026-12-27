@@ -11,8 +11,8 @@ import { SiteHeader } from "./site-header";
 /** The public marketing page at `/home`. */
 export function LandingPage() {
   return (
-    // `text-black`: the landing page uses plain black body copy, not the app's ink colour.
-    <div className="text-black">
+    // `text-strong`: the landing page uses plain black body copy, not the app's ink colour.
+    <div className="text-strong">
       <SiteHeader />
       <main>
         <HeroSection />
@@ -24,7 +24,7 @@ export function LandingPage() {
           <AudiencesSection />
           <CtaSection />
         </div>
-        <div className="bg-white py-16">
+        <div className="bg-surface py-16">
           <div className="mx-auto max-w-6xl px-6">
             <PricingSection />
           </div>

@@ -1,8 +1,9 @@
 import { expect } from "vitest";
 
-import { login } from "@/features/auth/api";
+import { acceptInvitation, login } from "@/features/auth/api";
 import { listOrders } from "@/features/orders/api";
 import type { ApiErrorCode } from "@/lib/api-error";
+import type { CreatedAccount, DemoMail } from "@/lib/mock/accounts";
 import { DEFAULT_PASSWORD } from "@/lib/mock/seed";
 import type { Order } from "@/types/order";
 import type { PublicUser } from "@/types/user";
@@ -52,4 +53,30 @@ export async function findSeedOrder(matches: (order: Order) => boolean): Promise
   const order = (await listAllOrders()).find(matches);
   if (!order) throw new Error("The seed has no order matching the test's needs");
   return order;
+}
+
+/** The token carried by the link of a demo mail. */
+export function tokenOfMail(mail: DemoMail): string {
+  const token = new URLSearchParams(mail.path.split("?")[1]).get("token");
+  if (!token) throw new Error(`No token in ${mail.path}`);
+  return token;
+}
+
+/** Password that invited accounts choose in tests. */
+export const INVITEE_PASSWORD = "invitee-pass-1";
+
+/**
+ * Accepts the invitation of an account that was created for somebody else, as
+ * the invitee would. Leaves the invitee signed in.
+ */
+export function acceptInvitationOf(
+  created: CreatedAccount<PublicUser>,
+  password: string = INVITEE_PASSWORD
+): Promise<PublicUser> {
+  return acceptInvitation({
+    token: tokenOfMail(created.invitation),
+    password,
+    confirmPassword: password,
+    acceptTerms: true,
+  });
 }

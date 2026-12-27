@@ -10,6 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { UpgradeNotice } from "@/features/billing/components/upgrade-notice";
+import { useCapability } from "@/features/billing/queries";
 import type { ScanFormat } from "@/lib/files";
 import { formatFileSize } from "@/lib/format";
 import type { OrderFile } from "@/types/order";
@@ -27,6 +29,9 @@ interface FilePreviewDialogProps {
 
 /** Shows an attached picture at full size, or a 3D scan in the viewer. */
 export function FilePreviewDialog({ preview, onClose }: FilePreviewDialogProps) {
+  // Downloading a scan is open to every plan; viewing it in 3D is a plan feature.
+  const canViewScans = useCapability("scanViewer");
+
   return (
     <Dialog
       open={preview !== null}
@@ -44,7 +49,9 @@ export function FilePreviewDialog({ preview, onClose }: FilePreviewDialogProps) 
                 {formatFileSize(preview.file.size)}
               </DialogDescription>
             </DialogHeader>
-            {preview.kind === "scan" ? (
+            {preview.kind === "scan" && !canViewScans ? (
+              canViewScans === false && <UpgradeNotice capability="scanViewer" />
+            ) : preview.kind === "scan" ? (
               <ScanViewer data={preview.data} format={preview.format} name={preview.file.name} />
             ) : (
               <div className="relative h-[65vh] min-h-64 w-full">

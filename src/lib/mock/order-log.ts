@@ -50,7 +50,13 @@ export function notifyOrderParties(
       ...getLabMembers(db, order.serviceId),
       ...getPlatformUsers(db),
     ]
-      .filter((user) => user.status === "ACTIVE" && user._id !== actorId)
+      .filter(
+        (user) =>
+          user.status === "ACTIVE" &&
+          user._id !== actorId &&
+          // Each user chooses which kinds of notification to receive.
+          user.preferences.notifications[announcement.type]
+      )
       .map((user) => user._id)
   );
   const createdAt = new Date().toISOString();

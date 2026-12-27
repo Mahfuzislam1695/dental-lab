@@ -91,3 +91,18 @@ export async function updatePatient(id: string, input: PatientInput): Promise<Pa
     return patient;
   });
 }
+
+/**
+ * Removes a patient for good. A patient with orders stays: the orders are the
+ * case history and keep the patient's name.
+ */
+export async function deletePatient(id: string): Promise<void> {
+  await latency();
+  updateDb((db) => {
+    const patient = findPatient(db, requireCurrentUser(db), id);
+    if (db.orders.some((order) => order.patientId === id)) {
+      throw new ApiError("IN_USE", "A patient with orders cannot be deleted");
+    }
+    db.patients = db.patients.filter((candidate) => candidate !== patient);
+  });
+}

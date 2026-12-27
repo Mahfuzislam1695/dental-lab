@@ -12,7 +12,7 @@ export function ResetPasswordScreen() {
       <Suspense
         fallback={
           <div className="mt-8 flex justify-center">
-            <Spinner className="size-6 text-brand-solid" />
+            <Spinner className="size-6 text-brand-solid-fg" />
           </div>
         }
       >

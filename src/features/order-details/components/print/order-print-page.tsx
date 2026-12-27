@@ -43,7 +43,7 @@ export function OrderPrintPage({ orderId, children }: OrderPrintPageProps) {
       ) : (
         <>
           <PrintToolbar orderId={order.orderId} />
-          <article className="mx-auto mt-4 flex max-w-[210mm] flex-col gap-6 rounded-lg border border-card-line p-8 text-left text-sm text-black max-md:p-4 print:mt-0 print:max-w-none print:rounded-none print:border-0 print:p-0">
+          <article className="mx-auto mt-4 flex max-w-[210mm] flex-col gap-6 rounded-lg border border-card-line p-8 text-left text-sm text-strong max-md:p-4 print:mt-0 print:max-w-none print:rounded-none print:border-0 print:p-0">
             {children(order)}
           </article>
         </>

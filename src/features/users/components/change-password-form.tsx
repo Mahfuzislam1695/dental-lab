@@ -22,7 +22,7 @@ import {
 } from "../schemas";
 
 /** The rounded input of the sign-in screen, filled white because this page has no card behind it. */
-const inputClass = cn(roundedInputClass, "bg-white");
+const inputClass = cn(roundedInputClass, "bg-surface");
 
 const NEW_PASSWORD_FIELDS = [
   { name: "newPassword", label: "New Password*" },
@@ -78,7 +78,7 @@ export function ChangePasswordForm({ temporary = false }: ChangePasswordFormProp
     // its left half, and is only as wide as its content.
     <div className="sm:w-1/2">
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-fit">
-        <h1 className="ml-4 text-left font-semibold text-black">Password Reset</h1>
+        <h1 className="ml-4 text-left font-semibold text-strong">Password Reset</h1>
         {/* Tells password managers which account these passwords belong to. */}
         <input
           type="text"

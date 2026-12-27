@@ -44,5 +44,5 @@ export function fieldA11y(id: string, error: string | undefined) {
 
 /** Bold title above a group of fields, e.g. "User profile details". */
 export function FormSectionTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="ml-4 text-left font-semibold text-black">{children}</h2>;
+  return <h2 className="ml-4 text-left font-semibold text-strong">{children}</h2>;
 }

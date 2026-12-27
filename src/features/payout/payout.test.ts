@@ -91,6 +91,8 @@ function completedOrder({
     completedAt,
     cancelledAt: null,
     cancelReason: "",
+    remakeOf: null,
+    remakeReason: "",
     serviceDetails: [],
     crownAndBridged: [],
     dentalImplant: [],

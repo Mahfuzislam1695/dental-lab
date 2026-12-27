@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/api-error";
+import { recordAudit } from "@/lib/mock/audit";
 import { readDb, updateDb } from "@/lib/mock/db";
 import { requireCurrentUser } from "@/lib/mock/guards";
 import { latency } from "@/lib/mock/latency";
@@ -18,14 +19,21 @@ export async function saveSettings(input: SettingsInput): Promise<Settings> {
   await latency();
   const data = settingsSchema.parse(input);
   return updateDb((db) => {
-    if (requireCurrentUser(db).userRole !== "admin") {
-      throw new ApiError("UNAUTHORIZED", "You are not authorized");
-    }
+    const me = requireCurrentUser(db);
+    if (me.userRole !== "admin") throw new ApiError("UNAUTHORIZED", "You are not authorized");
     db.settings = {
       autoCompleteHours: Number(data.autoCompleteHours),
       rushFeePercent: Number(data.rushFeePercent),
+      remakeWindowDays: Number(data.remakeWindowDays),
       currency: data.currency,
     };
+    recordAudit(
+      db,
+      me,
+      "settings.updated",
+      { type: "settings", id: "platform" },
+      "Changed the platform settings"
+    );
     return db.settings;
   });
 }

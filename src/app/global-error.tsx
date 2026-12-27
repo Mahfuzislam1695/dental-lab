@@ -2,13 +2,15 @@
 
 import { useEffect } from "react";
 
+import { reportError } from "@/lib/report-error";
+
 /**
  * Last-resort fallback when the root layout itself fails. It replaces the whole
  * document, so it carries its own markup and inline styles.
  */
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
-    console.error(error);
+    reportError(error, "global-boundary");
   }, [error]);
 
   return (

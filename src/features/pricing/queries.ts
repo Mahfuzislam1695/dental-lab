@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib/query-keys";
 
-import { createProduct, getProduct, listProducts, updateProduct } from "./api";
+import { createProduct, deleteProduct, getProduct, listProducts, updateProduct } from "./api";
 import type { ProductInput } from "./schemas";
 
 export function useProductsQuery() {
@@ -28,5 +28,15 @@ export function useUpdateProductMutation(id: string) {
   return useMutation({
     mutationFn: (input: ProductInput) => updateProduct(id, input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.products }),
+  });
+}
+
+/** The catalogue is read again when it is next shown; the deleted service itself is not refetched. */
+export function useDeleteProductMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteProduct,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.products, refetchType: "none" }),
   });
 }

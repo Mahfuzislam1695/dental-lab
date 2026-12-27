@@ -11,7 +11,7 @@ interface EventText {
 function describeEvent({ type, fromStatus, toStatus, note }: OrderEvent): EventText {
   switch (type) {
     case "created":
-      return { summary: "Order placed" };
+      return { summary: "Order placed", note };
     case "status_changed":
       if (fromStatus && toStatus) {
         return { summary: `Status changed from ${fromStatus} to ${toStatus}` };
@@ -25,6 +25,10 @@ function describeEvent({ type, fromStatus, toStatus, note }: OrderEvent): EventT
       return { summary: "Order cancelled", note };
     case "auto_completed":
       return { summary: "Completed automatically after the review period" };
+    case "reassigned":
+      return { summary: "Order moved to another service lab", note };
+    case "remake_created":
+      return { summary: "Free remake requested", note };
     case "payout_updated":
       return { summary: note ? `Payout marked as ${note}` : "Payout updated" };
   }
@@ -40,7 +44,7 @@ export function ActivityItem({ event }: { event: OrderEvent }) {
     <li className="relative pb-4 pl-5 last:pb-0">
       <span
         aria-hidden
-        className="absolute top-1.5 -left-[5.5px] size-2.5 rounded-full border-2 border-white bg-azure"
+        className="absolute top-1.5 -left-[5.5px] size-2.5 rounded-full border-2 border-surface bg-azure"
       />
       <p className="font-medium wrap-anywhere text-ink-soft">{summary}</p>
       {note && <p className="wrap-anywhere text-ink-soft">{note}</p>}

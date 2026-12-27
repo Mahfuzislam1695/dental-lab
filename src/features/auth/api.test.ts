@@ -50,6 +50,7 @@ const NEW_LAB: SignupInput = {
   planId: "starter",
   password: "riverside-pass",
   confirmPassword: "riverside-pass",
+  acceptTerms: true,
 };
 
 describe("login", () => {

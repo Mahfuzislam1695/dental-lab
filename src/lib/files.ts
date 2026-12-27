@@ -45,7 +45,20 @@ export function guessFileKind(name: string): FileKind {
   return "other";
 }
 
-export type FileRejection = "too_large" | "unsupported_type";
+export type FileRejection = "too_large" | "unsupported_type" | "infected";
+
+/**
+ * Stands in for the malware scanner of the real backend. It flags the file
+ * every scanner is tested with, the EICAR test file, by its name.
+ */
+function looksInfected(fileName: string): boolean {
+  return fileName.toLowerCase().includes("eicar");
+}
+
+/** A file can be opened once its scan found nothing. Files from before scanning count as clean. */
+export function isFileAvailable(file: Pick<OrderFile, "scan">): boolean {
+  return file.scan === undefined || file.scan === "clean";
+}
 
 /** Thrown for a file the app does not accept, before anything is stored. */
 export class FileRejectedError extends Error {
@@ -64,6 +77,7 @@ export async function storeFile(file: File, kind?: FileKind): Promise<OrderFile>
     throw new FileRejectedError(file.name, "unsupported_type");
   }
   if (file.size > MAX_FILE_BYTES) throw new FileRejectedError(file.name, "too_large");
+  if (looksInfected(file.name)) throw new FileRejectedError(file.name, "infected");
 
   return {
     id: await putFile(file),
@@ -71,12 +85,14 @@ export async function storeFile(file: File, kind?: FileKind): Promise<OrderFile>
     size: file.size,
     type: file.type,
     kind: kind ?? guessFileKind(file.name),
+    scan: "clean",
   };
 }
 
 /** What to tell the person whose file could not be attached. */
 export function describeFileError(error: unknown): string {
   if (error instanceof FileRejectedError) {
+    if (error.reason === "infected") return "The malware scan rejected this file";
     return error.reason === "too_large"
       ? "Files must be 50 MB or smaller"
       : "Only PDF, JPG, PNG, STL, PLY and OBJ files can be attached";
@@ -89,6 +105,9 @@ export function describeFileError(error: unknown): string {
 
 /** The bytes of an attached file. */
 export async function loadFile(file: OrderFile): Promise<Blob> {
+  if (!isFileAvailable(file)) {
+    throw new ApiError("VALIDATION", `${file.name} has not passed the malware scan`);
+  }
   if (file.url) {
     const response = await fetch(file.url);
     if (!response.ok) throw new ApiError("NOT_FOUND", `${file.name} could not be downloaded`);

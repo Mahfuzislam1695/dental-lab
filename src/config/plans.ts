@@ -1,8 +1,9 @@
-import type { Plan, PlanId } from "@/types/billing";
+import type { Plan, PlanCapability, PlanId } from "@/types/billing";
 
 /**
- * Subscription plans offered to labs. Prices and limits are placeholders:
- * set them to the real commercial terms before going live.
+ * The plans a fresh installation starts with. Prices and limits are
+ * placeholders: the platform admin sets the real commercial terms on the
+ * "Plans" page, and the stored plans are what the app then uses.
  */
 export const PLANS: readonly Plan[] = [
   {
@@ -12,6 +13,7 @@ export const PLANS: readonly Plan[] = [
     monthlyPrice: 0,
     seats: 2,
     ordersPerMonth: 20,
+    capabilities: [],
     features: ["Up to 2 employee accounts", "20 orders per month", "Order chat and file sharing"],
   },
   {
@@ -21,6 +23,7 @@ export const PLANS: readonly Plan[] = [
     monthlyPrice: 4900,
     seats: 10,
     ordersPerMonth: 200,
+    capabilities: ["analytics", "csvExport", "scanViewer"],
     features: [
       "Up to 10 employee accounts",
       "200 orders per month",
@@ -35,6 +38,7 @@ export const PLANS: readonly Plan[] = [
     monthlyPrice: 19900,
     seats: null,
     ordersPerMonth: null,
+    capabilities: ["analytics", "csvExport", "scanViewer"],
     features: ["Unlimited employee accounts", "Unlimited orders", "Everything in Pro"],
   },
 ];
@@ -52,3 +56,10 @@ export function getPlan(id: PlanId): Plan {
 export function isLimitReached(limit: number | null, used: number): boolean {
   return limit !== null && used >= limit;
 }
+
+/** What each capability is called on the pricing page and in upgrade prompts. */
+export const CAPABILITY_LABELS: Record<PlanCapability, string> = {
+  analytics: "Analytics",
+  csvExport: "CSV export",
+  scanViewer: "3D scan viewer",
+};

@@ -40,14 +40,20 @@ export function CancelOrderButton({ orderId }: { orderId: number }) {
   });
   const reasonError = errors.reason?.message;
 
-  const confirmCancel = (input: CancelOrderInput) => {
-    cancelOrder.mutate(input, {
-      onSuccess: () => {
-        setOpen(false);
-        toast.success("Order cancelled and payment refunded");
-      },
-      onError: () => toast.error("Couldn't cancel the order. Please try again."),
-    });
+  // Awaited instead of using the callbacks of `mutate`: a cancelled order no longer shows this
+  // button, and callbacks of an unmounted component are not called.
+  const confirmCancel = async (input: CancelOrderInput) => {
+    try {
+      const cancelled = await cancelOrder.mutateAsync(input);
+      setOpen(false);
+      toast.success(
+        cancelled.paymentInfo.refundedAt
+          ? "Order cancelled and payment refunded"
+          : "Order cancelled"
+      );
+    } catch {
+      toast.error("Couldn't cancel the order. Please try again.");
+    }
   };
 
   return (
@@ -64,7 +70,7 @@ export function CancelOrderButton({ orderId }: { orderId: number }) {
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(confirmCancel)} noValidate>
-          <label htmlFor="cancelReason" className="mb-1 block text-sm text-black/60">
+          <label htmlFor="cancelReason" className="mb-1 block text-sm text-strong/60">
             Reason*
           </label>
           <Textarea rows={3} {...fieldA11y("cancelReason", reasonError)} {...register("reason")} />

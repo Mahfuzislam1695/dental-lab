@@ -29,7 +29,7 @@ function formatExpiry(value: string): string {
 }
 
 const inputClass =
-  "min-w-0 bg-transparent text-base text-[#424770] outline-none placeholder:text-[#aab7c4] aria-invalid:text-[#9e2146]";
+  "min-w-0 bg-transparent text-base text-[#424770] outline-none placeholder:text-[#aab7c4] aria-invalid:text-[#9e2146] dark:text-foreground dark:aria-invalid:text-destructive";
 
 interface CardFormProps {
   /** Text of the pay button, e.g. `Pay $120.00`. */

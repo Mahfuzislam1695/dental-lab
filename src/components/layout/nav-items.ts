@@ -5,11 +5,15 @@ import {
   Contact,
   CreditCard,
   House,
+  Inbox,
+  Layers,
   Ratio,
   Receipt,
+  ScrollText,
   Settings,
   Stethoscope,
   Users,
+  WalletCards,
   type LucideIcon,
 } from "lucide-react";
 
@@ -41,8 +45,13 @@ const NAV_ITEMS: NavItem[] = [
   },
   { href: "/analytics", label: "Analytics", icon: ChartColumn, roles: ANY_ADMIN },
   { href: "/payout", label: "Payout", icon: CreditCard, roles: ["admin"] },
+  { href: "/payout-status", label: "Payout Status", icon: CreditCard, roles: ["serviceAdmin"] },
   { href: "/billing", label: "Billing", icon: Receipt, roles: ["clientAdmin", "serviceAdmin"] },
+  { href: "/subscriptions", label: "Subscriptions", icon: WalletCards, roles: ["admin"] },
+  { href: "/plans", label: "Plans", icon: Layers, roles: ["admin"] },
+  { href: "/support", label: "Support Inbox", icon: Inbox, roles: ["admin", "employee"] },
   { href: "/settings", label: "Settings", icon: Settings, roles: ["admin"] },
+  { href: "/audit-log", label: "Audit Log", icon: ScrollText, roles: ["admin"] },
 ];
 
 export function getNavItems(role: UserRole): NavItem[] {

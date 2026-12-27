@@ -8,5 +8,7 @@ export interface Settings {
   autoCompleteHours: number;
   /** Surcharge on the order subtotal for rush priority, in percent. */
   rushFeePercent: number;
+  /** Days after completion in which a client lab may ask for a free remake; 0 switches remakes off. */
+  remakeWindowDays: number;
   currency: Currency;
 }

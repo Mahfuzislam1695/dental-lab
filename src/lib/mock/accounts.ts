@@ -1,39 +1,61 @@
-import type { User } from "@/types/user";
+import type { NotificationPreferences, User } from "@/types/user";
 
 type AccountDefaults = Pick<
   User,
-  "status" | "mustChangePassword" | "failedLogins" | "lockedUntil" | "preferences"
+  | "status"
+  | "mustChangePassword"
+  | "failedLogins"
+  | "lockedUntil"
+  | "emailVerified"
+  | "termsAcceptedAt"
+  | "invitationPending"
+  | "mfaEnabled"
+  | "mfaSecret"
+  | "mfaPendingSecret"
+  | "preferences"
 >;
 
+/** Every kind of notification is on until its owner switches it off. */
+export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
+  order_created: true,
+  status_changed: true,
+  message: true,
+  order_cancelled: true,
+};
+
 /**
- * Fields every new account starts with. Accounts whose password was chosen by
- * somebody else (an admin creating an employee or a lab) must replace it at
- * the first sign-in.
+ * Fields every new account starts with. An account created for somebody else
+ * (`invited`) has no password and cannot sign in until its owner accepts the
+ * invitation; a lab that registers itself still has to confirm its address.
  */
-export function newAccountDefaults(passwordChosenByOwner: boolean): AccountDefaults {
+export function newAccountDefaults(invited: boolean): AccountDefaults {
   return {
     status: "ACTIVE",
-    mustChangePassword: !passwordChosenByOwner,
+    mustChangePassword: false,
     failedLogins: 0,
     lockedUntil: null,
-    preferences: { toothNumbering: "fdi" },
+    emailVerified: false,
+    termsAcceptedAt: null,
+    invitationPending: invited,
+    mfaEnabled: false,
+    mfaSecret: null,
+    mfaPendingSecret: null,
+    preferences: { toothNumbering: "fdi", notifications: { ...DEFAULT_NOTIFICATION_PREFERENCES } },
   };
 }
 
-/** Letters and digits that cannot be mistaken for one another when read aloud or copied. */
-const PASSWORD_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-const TEMPORARY_PASSWORD_LENGTH = 12;
-
-/** A random one-time password for an account created on somebody's behalf. */
-export function generateTemporaryPassword(): string {
-  const random = crypto.getRandomValues(new Uint32Array(TEMPORARY_PASSWORD_LENGTH));
-  return Array.from(random, (value) => PASSWORD_ALPHABET[value % PASSWORD_ALPHABET.length]).join(
-    ""
-  );
+/**
+ * What an email of this demo build would contain. There is no mail server, so
+ * the app shows the link on screen where the real one sends it.
+ */
+export interface DemoMail {
+  to: string;
+  /** Path of the page the link in the mail opens. */
+  path: string;
 }
 
-/** Returned once when an account is created for somebody else, so the creator can pass it on. */
+/** Returned when an account is created for somebody else: the account and its invitation mail. */
 export interface CreatedAccount<TAccount> {
   account: TAccount;
-  temporaryPassword: string;
+  invitation: DemoMail;
 }

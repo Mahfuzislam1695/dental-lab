@@ -8,14 +8,25 @@ import type { PayoutStatus } from "@/types/order";
 import {
   cancelOrder,
   getOrder,
+  getRemakeInfo,
   listOrderEvents,
   listOrders,
   listPayoutOrders,
+  reassignOrder,
+  requestRemake,
   setPayoutStatus,
   updateOrderDetails,
+  updateOrderRequest,
   updateOrderStatus,
 } from "./api";
-import type { CancelOrderInput, UpdateOrderDetailsInput, UpdateOrderStatusInput } from "./schemas";
+import type {
+  CancelOrderInput,
+  ReassignOrderInput,
+  RemakeInput,
+  UpdateOrderDetailsInput,
+  UpdateOrderRequestInput,
+  UpdateOrderStatusInput,
+} from "./schemas";
 
 export function useOrdersQuery() {
   return useQuery({ queryKey: queryKeys.orders, queryFn: listOrders });
@@ -54,6 +65,7 @@ function useInvalidateOrders(orderId: number) {
       queryClient.invalidateQueries({ queryKey: queryKeys.orderEvents(orderId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.labs }),
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.remakeInfo(orderId) }),
     ]);
 }
 
@@ -87,5 +99,38 @@ export function useSetPayoutStatusMutation() {
     mutationFn: ({ orderId, status }: { orderId: number; status: PayoutStatus }) =>
       setPayoutStatus(orderId, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.orders }),
+  });
+}
+
+export function useUpdateOrderRequestMutation(orderId: number) {
+  const invalidate = useInvalidateOrders(orderId);
+  return useMutation({
+    mutationFn: (input: UpdateOrderRequestInput) => updateOrderRequest(orderId, input),
+    onSuccess: invalidate,
+  });
+}
+
+export function useReassignOrderMutation(orderId: number) {
+  const invalidate = useInvalidateOrders(orderId);
+  return useMutation({
+    mutationFn: (input: ReassignOrderInput) => reassignOrder(orderId, input),
+    onSuccess: invalidate,
+  });
+}
+
+/** Whether a remake can be requested for an order, and the remake it already has. */
+export function useRemakeInfoQuery(orderId: number) {
+  return useQuery({
+    queryKey: queryKeys.remakeInfo(orderId),
+    queryFn: () => getRemakeInfo(orderId),
+  });
+}
+
+/** Resolves with the new, free order. */
+export function useRequestRemakeMutation(orderId: number) {
+  const invalidate = useInvalidateOrders(orderId);
+  return useMutation({
+    mutationFn: (input: RemakeInput) => requestRemake(orderId, input),
+    onSuccess: invalidate,
   });
 }

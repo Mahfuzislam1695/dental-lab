@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { Check } from "lucide-react";
 
+import { cn } from "@/lib/utils";
+
 import { PRESCRIPTION_HIGHLIGHTS, WORK_TYPES } from "../content";
 import { SectionEyebrow } from "./section-eyebrow";
 
@@ -31,14 +33,14 @@ export function PrescriptionSection() {
           {WORK_TYPES.map((workType) => (
             <li
               key={workType.label}
-              className="flex flex-col items-center rounded-lg bg-[#f3f4f6] px-2 py-6 text-center"
+              className="flex flex-col items-center rounded-lg bg-muted px-2 py-6 text-center"
             >
               <Image
                 src={workType.image}
                 alt={workType.alt}
                 width={96}
                 height={96}
-                className="size-16 sm:size-24"
+                className={cn("size-16 sm:size-24", workType.lineDrawing && "dark:invert")}
               />
               <span className="mt-4 font-semibold">{workType.label}</span>
             </li>

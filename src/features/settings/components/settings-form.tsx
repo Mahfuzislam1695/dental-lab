@@ -33,6 +33,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
     defaultValues: {
       autoCompleteHours: String(settings.autoCompleteHours),
       rushFeePercent: String(settings.rushFeePercent),
+      remakeWindowDays: String(settings.remakeWindowDays),
       currency: settings.currency,
     },
   });
@@ -71,6 +72,19 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             autoComplete="off"
             {...settingA11y("rushFeePercent", errors.rushFeePercent?.message)}
             {...register("rushFeePercent")}
+          />
+        </SettingField>
+        <SettingField
+          label="Remake period (days)*"
+          htmlFor="remakeWindowDays"
+          hint="A client lab can request a free remake of faulty work for this many days after an order is completed. 0 switches remakes off."
+          error={errors.remakeWindowDays?.message}
+        >
+          <UnderlineInput
+            inputMode="numeric"
+            autoComplete="off"
+            {...settingA11y("remakeWindowDays", errors.remakeWindowDays?.message)}
+            {...register("remakeWindowDays")}
           />
         </SettingField>
         <SettingField

@@ -6,6 +6,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { AccountStatusField } from "@/components/shared/account-status-field";
+import { DeleteRecordButton } from "@/components/shared/delete-record-button";
 import { FormSectionTitle } from "@/components/shared/form-field";
 import { FormActions, FormColumns } from "@/components/shared/form-layout";
 import { ProfileFields } from "@/components/shared/profile-fields";
@@ -13,7 +14,7 @@ import { SolidButton } from "@/components/shared/solid-button";
 import { isApiError } from "@/lib/api-error";
 import type { PublicUser, UserRole } from "@/types/user";
 
-import { useUpdateEmployeeMutation } from "../queries";
+import { useDeleteEmployeeMutation, useUpdateEmployeeMutation } from "../queries";
 import { updateEmployeeSchema, type UpdateEmployeeInput } from "../schemas";
 import { UserRoleField } from "./user-role-field";
 
@@ -24,6 +25,7 @@ const ADMIN_ACCOUNT_ROLES: readonly UserRole[] = ["employee", "admin"];
 export function UpdateUserForm({ user }: { user: PublicUser }) {
   const router = useRouter();
   const updateEmployee = useUpdateEmployeeMutation(user._id);
+  const deleteEmployee = useDeleteEmployeeMutation();
 
   const form = useForm<UpdateEmployeeInput>({
     resolver: zodResolver(updateEmployeeSchema),
@@ -67,6 +69,15 @@ export function UpdateUserForm({ user }: { user: PublicUser }) {
           <SolidButton type="submit" loading={updateEmployee.isPending}>
             Update user
           </SolidButton>
+          <DeleteRecordButton
+            label="Delete user"
+            question={`Delete ${user.firstName}?`}
+            description="The account is removed and can no longer sign in. Orders and messages it worked on stay."
+            onDelete={() => deleteEmployee.mutateAsync(user._id)}
+            successMessage="Successfully deleted the User"
+            inUseMessage="This user cannot be deleted"
+            redirectTo="/users"
+          />
         </FormActions>
       </form>
     </FormProvider>

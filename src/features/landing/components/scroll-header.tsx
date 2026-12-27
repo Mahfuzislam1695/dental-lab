@@ -12,7 +12,7 @@ export function ScrollHeader({ children }: { children: React.ReactNode }) {
     <header
       className={cn(
         "fixed top-0 z-100000 flex w-full justify-center",
-        isScrolled ? "bg-white/75 shadow-nav backdrop-blur-[10px]" : "bg-white"
+        isScrolled ? "bg-white/75 shadow-nav backdrop-blur-[10px]" : "bg-surface"
       )}
     >
       {children}

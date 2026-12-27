@@ -10,7 +10,7 @@ interface TicketServicesTableProps {
   toothNumbering: ToothNumbering;
 }
 
-const cellClass = "border border-black/40 px-2 py-1.5 align-top wrap-anywhere";
+const cellClass = "border border-strong/40 px-2 py-1.5 align-top wrap-anywhere";
 
 /** What has to be made, one row per tooth or arch. */
 export function TicketServicesTable({ services, toothNumbering }: TicketServicesTableProps) {

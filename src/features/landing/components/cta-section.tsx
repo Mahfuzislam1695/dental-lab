@@ -17,7 +17,7 @@ export function CtaSection() {
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link
             href={SIGN_UP_HREF}
-            className="flex rounded-lg bg-white px-4 py-2 text-[#6e44ff] hover:bg-gray-100"
+            className="flex rounded-lg bg-white px-4 py-2 text-[#6e44ff] hover:bg-[#f3f4f6]"
           >
             Get started <ArrowRight aria-hidden className="ml-2" />
           </Link>
