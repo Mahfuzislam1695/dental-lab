@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -65,6 +66,13 @@ export function NewsletterSignup() {
           {error}
         </p>
       )}
+      <p className="mt-2 text-sm">
+        You can{" "}
+        <Link href="/unsubscribe" className="underline">
+          unsubscribe
+        </Link>{" "}
+        at any time.
+      </p>
     </form>
   );
 }

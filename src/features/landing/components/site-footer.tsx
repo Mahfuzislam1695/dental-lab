@@ -8,7 +8,21 @@ import { NewsletterSignup } from "./newsletter-signup";
 
 const headingClass = "text-sm font-semibold tracking-wider uppercase";
 
-export function SiteFooter() {
+interface SiteFooterProps {
+  /** False on the other public pages, where section links have to lead to the landing page. */
+  onLandingPage?: boolean;
+}
+
+export function SiteFooter({ onLandingPage = true }: SiteFooterProps) {
+  const groups = onLandingPage
+    ? FOOTER_LINK_GROUPS
+    : FOOTER_LINK_GROUPS.map((group) => ({
+        ...group,
+        links: group.links.map((link) =>
+          link.href.startsWith("#") ? { ...link, href: `/home${link.href}` } : link
+        ),
+      }));
+
   return (
     <footer className="bg-linear-to-r from-[#642866] to-[#6e44ff] text-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
@@ -17,8 +31,8 @@ export function SiteFooter() {
             <h2 className={headingClass}>Subscribe to our newsletter for product updates</h2>
             <NewsletterSignup />
           </div>
-          <div className="mt-12 grid grid-cols-2 gap-8 xl:col-span-2 xl:mt-0">
-            {FOOTER_LINK_GROUPS.map((group) => (
+          <div className="mt-12 grid grid-cols-2 gap-8 sm:grid-cols-3 xl:col-span-2 xl:mt-0">
+            {groups.map((group) => (
               <FooterLinkList key={group.title} group={group} />
             ))}
           </div>

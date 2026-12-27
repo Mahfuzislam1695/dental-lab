@@ -53,9 +53,16 @@ export interface NavLinkGroup {
   links: readonly NavLink[];
 }
 
+export const LEGAL_LINKS: readonly NavLink[] = [
+  { label: "Contact", href: "/contact" },
+  { label: "Terms of Service", href: "/terms" },
+  { label: "Privacy Policy", href: "/privacy" },
+];
+
 export const FOOTER_LINK_GROUPS: readonly NavLinkGroup[] = [
   { title: "Product", links: SECTION_LINKS },
   { title: "Account", links: ACCOUNT_LINKS },
+  { title: "Company", links: LEGAL_LINKS },
 ];
 
 export interface ProcessStep {

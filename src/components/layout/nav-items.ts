@@ -5,6 +5,7 @@ import {
   Contact,
   CreditCard,
   House,
+  Inbox,
   Layers,
   Ratio,
   Receipt,
@@ -48,6 +49,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/billing", label: "Billing", icon: Receipt, roles: ["clientAdmin", "serviceAdmin"] },
   { href: "/subscriptions", label: "Subscriptions", icon: WalletCards, roles: ["admin"] },
   { href: "/plans", label: "Plans", icon: Layers, roles: ["admin"] },
+  { href: "/support", label: "Support Inbox", icon: Inbox, roles: ["admin", "employee"] },
   { href: "/settings", label: "Settings", icon: Settings, roles: ["admin"] },
   { href: "/audit-log", label: "Audit Log", icon: ScrollText, roles: ["admin"] },
 ];
