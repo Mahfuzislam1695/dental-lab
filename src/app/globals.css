@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Design tokens carried over from the previous DentalLab UI. */
+@theme {
+  --color-app: #ebf1f9;
+  --color-brand: #0b79e0;
+  --color-brand-solid: #0b74d7;
+  --color-azure: #33b0ef;
+  --color-azure-hover: #28a3e0;
+  --color-azure-line: #33afee;
+  --color-azure-icon: #32adea;
+  --color-add-order: #0270a8;
+  --color-nav-muted: #9dc9f2;
+  --color-user-chip: #3f95e6;
+  --color-rule: #d1e4ff;
+  --color-ink: #2b3445;
+  --color-ink-soft: #3b3b3b;
+  --color-label: #888888;
+  --color-detail-label: #979797;
+  --color-hint: #aaaaaa;
+  --color-heading-teal: #076391;
+  --color-warn-text: #8f1303;
+  --color-action: #189a2e;
+  --color-action-hover: #2e68e8;
+  --color-modal-title: #4187e8;
+
+  --color-toggle: #c1e7fa;
+  --color-panel-closed: #c2ebff;
+  --color-pale-button: #e0f4ff;
+  --color-file-row: #eaf6fd;
+  --color-service-border: #cde2ff;
+  --color-service: #f8fbff;
+  --color-pontic-border: #cce1ff;
+  --color-pontic: #f5f9ff;
+  --color-tooth: #f1f7ff;
+  --color-tooth-border: #c9dffe;
+  --color-tile: #f8fbfe;
+  --color-tile-border: #c8d6e8;
+  --color-card-line: #dedede;
+  --color-grid-line: #d9d9d9;
+  --color-payout: #dcfce7;
+
+  --color-status-assigned: #ffa500;
+  --color-status-pending: #4169e1;
+  --color-status-in-process: #ff5722;
+  --color-status-in-review: #70cfff;
+  --color-status-delivered: #607d8b;
+  --color-status-completed: #4caf50;
+  --color-status-completed-alt: #06d6a0;
+  --color-status-cancelled: #757575;
+  --color-rush: #b42318;
+  --color-rush-bg: #fee4e2;
+  --color-active: rgb(11 119 36);
+  --color-active-bg: rgb(231 249 237);
+  --color-inactive: rgb(255 41 41);
+  --color-inactive-bg: rgb(255 234 234);
+
+  --shadow-order-card: 1px 1px 6px #888888;
+  --shadow-paper:
+    0 2px 1px -1px rgb(0 0 0 / 0.2), 0 1px 1px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.12);
+  --shadow-paper-raised:
+    0 2px 4px -1px rgb(0 0 0 / 0.2), 0 4px 5px rgb(0 0 0 / 0.14), 0 1px 10px rgb(0 0 0 / 0.12);
+  --shadow-nav:
+    0 1px 2px rgb(91 91 91 / 0.06), 0 3px 3px rgb(91 91 91 / 0.05), 0 8px 5px rgb(91 91 91 / 0.03),
+    0 14px 5px rgb(91 91 91 / 0.01);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 3);
+  --radius-4xl: calc(var(--radius) * 4);
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #212121;
+  --card: #ffffff;
+  --card-foreground: #212121;
+  --popover: #ffffff;
+  --popover-foreground: #212121;
+  --primary: #0b79e0;
+  --primary-foreground: #ffffff;
+  --secondary: #e0f4ff;
+  --secondary-foreground: #0b74d7;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --accent: #eaf6fd;
+  --accent-foreground: #2b3445;
+  --destructive: rgb(233 69 96);
+  --border: #e5e7eb;
+  --input: #c4c4c4;
+  --ring: #33b0ef;
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    appearance: textfield;
+  }
+}

@@ -1,36 +1,123 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DentalLab
 
-## Getting Started
+Order management for dental labs. Client labs send digital prescriptions with files and 3D scans,
+pay by card, and follow each order; service labs produce and deliver the work; platform staff manage
+labs, the service catalogue, payouts and settings.
 
-First, run the development server:
+This repository is the web frontend. It runs end to end on demo data stored in the browser, so no
+server is needed to try it. The backend it is designed for is specified in
+[docs/BACKEND.md](docs/BACKEND.md).
 
-```bash
-npm run dev
-# or
+New here? [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) explains the product, its status and the open
+decisions.
+
+## Stack
+
+- Next.js 16 (App Router, Cache Components), React 19, TypeScript in strict mode
+- Tailwind CSS 4 and shadcn/ui (base-nova style on Base UI)
+- TanStack Query 5 for data, Zustand for the order wizard, react-hook-form with zod for forms
+- Recharts for analytics, three.js for the 3D scan viewer
+- Vitest for tests, ESLint and Prettier for code style
+
+## Getting started
+
+Requires a current Node.js LTS release and Yarn 1.
+
+```powershell
+yarn install
+Copy-Item .env.example .env.local
 yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>. The landing page is at `/home` and the sign-in page at `/login`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command             | What it does                     |
+| ------------------- | -------------------------------- |
+| `yarn dev`          | Start the development server     |
+| `yarn build`        | Build for production             |
+| `yarn start`        | Serve the production build       |
+| `yarn lint`         | Run ESLint                       |
+| `yarn typecheck`    | Run the TypeScript compiler      |
+| `yarn test`         | Run the test suite once          |
+| `yarn test:watch`   | Run tests in watch mode          |
+| `yarn format`       | Format all files with Prettier   |
+| `yarn format:check` | Check formatting without writing |
 
-## Learn More
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and the build on pushes to `main` and on
+pull requests.
 
-To learn more about Next.js, take a look at the following resources:
+## Demo accounts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The password for every account is `123456`. The sign-in page lists the accounts and has a
+"Reset demo data" button that restores the original data.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Email                            | Role                                   |
+| -------------------------------- | -------------------------------------- |
+| `admin@dentallab.com`            | Platform admin                         |
+| `employee@dentallab.com`         | Platform employee                      |
+| `client@dentallab.com`           | Client lab admin                       |
+| `client.employee@dentallab.com`  | Client lab employee                    |
+| `bright@dentallab.com`           | Second client lab admin                |
+| `service@dentallab.com`          | Service lab admin                      |
+| `service.employee@dentallab.com` | Service lab employee                   |
+| `crownmasters@dentallab.com`     | Second service lab admin               |
+| `newlab@dentallab.com`           | Lab that has not completed its details |
+| `inactive@dentallab.com`         | Deactivated account                    |
 
-## Deploy on Vercel
+Demo payments accept the test card `4242 4242 4242 4242` with any future expiry date and any
+security code. No email is sent: the password reset link is shown in a "Demo inbox" panel.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project layout
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+src/
+  app/            Routes. Pages are thin: a role guard around a feature component.
+  components/
+    ui/           shadcn/ui components (generated, not formatted by Prettier)
+    shared/       Building blocks used by several features (tables, states, scan viewer)
+    layout/       App shell, sidebar, navigation items
+    order-forms/  Prescription, service and tooth detail fields shared by the wizard and order editing
+  config/         Site details, environment variables, subscription plans
+  features/       One folder per feature (see below)
+  hooks/          Shared hooks
+  lib/            Formatting, roles, session, CSV, teeth numbering, validation
+    mock/         Browser-stored demo database, seed data, file store
+  test/           Test setup and helpers
+  types/          Data model shared by the whole app
+```
+
+A feature folder holds:
+
+- `api.ts` — async functions that validate input with zod, check the caller's role and throw
+  `ApiError`. This is the only place that reads or writes data.
+- `queries.ts` — TanStack Query hooks around `api.ts`.
+- `schemas.ts` — zod schemas for forms and API input.
+- pure logic files with their tests beside them (for example `orders/pricing.ts`).
+- `components/` — components private to the feature.
+
+## Demo data layer
+
+All data lives in the browser:
+
+- Records are stored in `localStorage` under `dental-lab:db:v2` and seeded on first load.
+- Uploaded files are stored in IndexedDB (`dental-lab:files`).
+- The session is stored in `localStorage` and ends after 12 hours.
+
+Business rules that a server must enforce are already enforced in `api.ts`, not in components:
+role and tenant scoping, the order status state machine, plan limits, login lockout, and automatic
+completion of delivered orders. Money is stored in integer cents, and teeth are stored in FDI
+(ISO 3950) notation and converted for display only.
+
+## Connecting a backend
+
+Each exported function in `src/features/*/api.ts` maps to one endpoint in
+[docs/BACKEND.md](docs/BACKEND.md). To switch a feature to the real API, replace the body of its
+`api.ts` functions with `fetch` calls to `NEXT_PUBLIC_API_URL` and keep the function signatures;
+queries, forms and components do not change. Plan prices and limits in `src/config/plans.ts` are
+placeholders to be replaced with the real offer.
+
+## Not included yet
+
+Translations, dark mode, legal pages (privacy policy, terms), and a browser end-to-end test suite.
