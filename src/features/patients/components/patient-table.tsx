@@ -3,6 +3,7 @@
 import { Eye } from "lucide-react";
 
 import { createColumns, DataTable } from "@/components/shared/data-table";
+import { PersonCell } from "@/components/shared/person-cell";
 import { TableActionLink } from "@/components/shared/table-action";
 import { formatDateKey } from "@/lib/format";
 import type { Patient } from "@/types/patient";
@@ -12,10 +13,14 @@ import { GENDER_LABELS } from "./patient-format";
 const column = createColumns<Patient>();
 
 const columns = column.columns([
-  column.accessor("patientNo", { header: "Patient No." }),
   column.accessor((patient) => `${patient.firstName} ${patient.lastName}`, {
     id: "name",
     header: "Name",
+    cell: ({ getValue }) => <PersonCell name={getValue()} />,
+  }),
+  column.accessor("patientNo", {
+    header: "Patient No.",
+    cell: ({ getValue }) => <span className="font-mono text-label">#{getValue()}</span>,
   }),
   column.accessor("dateOfBirth", {
     header: "Date of birth",
@@ -49,7 +54,8 @@ export function PatientTable({ patients }: { patients: Patient[] }) {
       label="Patients"
       columns={columns}
       data={patients}
-      emptyMessage="No patients found."
+      emptyMessage="No patients match your search."
+      getRowHref={(patient) => `/patients/${patient._id}`}
     />
   );
 }

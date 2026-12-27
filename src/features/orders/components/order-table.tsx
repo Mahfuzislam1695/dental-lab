@@ -76,6 +76,12 @@ export function OrderTable({ orders, showPatient, today }: OrderTableProps) {
   const columns = useMemo(() => buildColumns(showPatient, today), [showPatient, today]);
 
   return (
-    <DataTable label="Orders" columns={columns} data={orders} emptyMessage="No orders found." />
+    <DataTable
+      label="Orders"
+      columns={columns}
+      data={orders}
+      emptyMessage="No orders found."
+      getRowHref={(order) => `/order/${order.orderId}`}
+    />
   );
 }

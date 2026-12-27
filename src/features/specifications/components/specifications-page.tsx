@@ -6,7 +6,7 @@ import { AddLink } from "@/components/shared/add-link";
 import { PageCard } from "@/components/shared/page-card";
 import { PageHeading } from "@/components/shared/page-heading";
 import { ErrorState, LoadingState } from "@/components/shared/states";
-import { UnderlineInput } from "@/components/shared/underline-controls";
+import { SearchInput } from "@/components/shared/search-input";
 import { useCurrentUser } from "@/features/auth/session-context";
 import { getLabId } from "@/lib/roles";
 
@@ -27,14 +27,7 @@ export function SpecificationsPage() {
         action={<AddLink href="/lab-specification/add">Add Lab specification</AddLink>}
       />
       <div className="mb-4">
-        <UnderlineInput
-          type="search"
-          aria-label="Search Title"
-          placeholder="Search Title"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          className="w-64 text-sm"
-        />
+        <SearchInput label="Search Title" value={search} onValueChange={setSearch} />
       </div>
       {isPending ? (
         <LoadingState label="Loading specifications" />

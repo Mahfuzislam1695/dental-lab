@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { AddLink } from "@/components/shared/add-link";
 import {
+  describeAccounts,
   filterAccounts,
   ListToolbar,
   type AccountStatusFilter,
@@ -27,6 +28,7 @@ export function UsersPage() {
     <PageCard>
       <PageHeading
         title="Manage users"
+        description={users && describeAccounts(users, "user")}
         action={<AddLink href="/users/add">Add new user</AddLink>}
       />
       <ListToolbar

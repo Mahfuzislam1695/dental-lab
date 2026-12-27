@@ -6,7 +6,8 @@ import { createColumns, DataTable } from "@/components/shared/data-table";
 import { PageCard } from "@/components/shared/page-card";
 import { PageHeading } from "@/components/shared/page-heading";
 import { ErrorState, LoadingState } from "@/components/shared/states";
-import { UnderlineInput, UnderlineSelect } from "@/components/shared/underline-controls";
+import { SearchInput } from "@/components/shared/search-input";
+import { UnderlineSelect } from "@/components/shared/underline-controls";
 import { formatDateTime } from "@/lib/format";
 import { ROLE_LABELS } from "@/lib/roles";
 import type { AuditLog } from "@/types/audit";
@@ -78,14 +79,7 @@ export function AuditLogPage() {
         Sign-ins and administrative changes, newest first. Entries cannot be edited or deleted.
       </p>
       <div className="mb-4 flex flex-wrap items-center gap-4">
-        <UnderlineInput
-          type="search"
-          aria-label="Search the audit log"
-          placeholder="Search person or action"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          className="w-64 text-sm"
-        />
+        <SearchInput label="Search person or action" value={search} onValueChange={setSearch} />
         <UnderlineSelect
           aria-label="Filter by area"
           value={area}

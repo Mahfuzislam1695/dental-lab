@@ -43,6 +43,7 @@ export function SpecificationTable({ specifications }: { specifications: Specifi
         columns={columns}
         data={specifications}
         emptyMessage="No specifications found."
+        getRowHref={(specification) => `/lab-specification/${specification._id}`}
       />
       {/* Lives beside the table, not in a row: the row is gone once the list reloads. */}
       <DeleteSpecificationDialog specificationId={deleteId} onClose={() => setDeleteId(null)} />

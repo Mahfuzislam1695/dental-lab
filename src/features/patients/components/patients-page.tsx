@@ -5,8 +5,9 @@ import { useState } from "react";
 import { AddLink } from "@/components/shared/add-link";
 import { PageCard } from "@/components/shared/page-card";
 import { PageHeading } from "@/components/shared/page-heading";
+import { countLabel } from "@/components/shared/count-label";
 import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
-import { UnderlineInput } from "@/components/shared/underline-controls";
+import { SearchInput } from "@/components/shared/search-input";
 import type { Patient } from "@/types/patient";
 
 import { usePatientsQuery } from "../queries";
@@ -27,16 +28,16 @@ export function PatientsPage() {
 
   return (
     <PageCard>
-      <PageHeading title="Patients" action={<AddLink href="/patients/add">Add patient</AddLink>} />
+      <PageHeading
+        title="Patients"
+        description={
+          patients &&
+          countLabel(patients.length, "patient", filterPatients(patients, search).length)
+        }
+        action={<AddLink href="/patients/add">Add patient</AddLink>}
+      />
       <div className="mb-4">
-        <UnderlineInput
-          type="search"
-          aria-label="Search name"
-          placeholder="Search name"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          className="w-64 text-sm"
-        />
+        <SearchInput label="Search name" value={search} onValueChange={setSearch} />
       </div>
       {isPending ? (
         <LoadingState label="Loading patients" />

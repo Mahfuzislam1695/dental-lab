@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { AddLink } from "@/components/shared/add-link";
 import {
+  describeAccounts,
   filterAccounts,
   ListToolbar,
   type AccountStatusFilter,
@@ -23,7 +24,11 @@ export function LabsPage() {
 
   return (
     <PageCard>
-      <PageHeading title="Manage Lab" action={<AddLink href="/lab/add">Add new lab</AddLink>} />
+      <PageHeading
+        title="Manage Lab"
+        description={labs && describeAccounts(labs, "lab")}
+        action={<AddLink href="/lab/add">Add new lab</AddLink>}
+      />
       <ListToolbar
         searchPlaceholder="Search Lab name"
         search={search}
