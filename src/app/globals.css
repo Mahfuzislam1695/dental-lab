@@ -66,6 +66,8 @@
   --color-tile-border: #cbd8d5;
   --color-card-line: #dfe6e4;
   --color-grid-line: #dfe6e4;
+  /* The one colour of chart bars. Checked against both surfaces with the chart palette validator. */
+  --color-chart-series: #0d9488;
   --color-payout: #e0f5e6;
 
   --color-status-assigned: #b45f06;
@@ -210,6 +212,7 @@
     --color-tile-border: #2a403f;
     --color-card-line: #253a39;
     --color-grid-line: #253a39;
+    --color-chart-series: #2bb3a8;
     --color-payout: #12301f;
 
     --color-rush: #ff8a7a;
