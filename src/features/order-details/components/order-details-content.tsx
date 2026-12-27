@@ -15,6 +15,7 @@ import type { Order } from "@/types/order";
 import { isOpenStatus } from "../status/order-status";
 import { ActivityLog } from "./activity-log";
 import { HistoryPanel } from "./history-panel";
+import { OrderActions } from "./order-actions";
 import { OrderEditForm } from "./order-edit-form";
 import { OrderNotices } from "./order-notices";
 import { OrderStatusChip } from "./order-status-chip";
@@ -60,6 +61,7 @@ export function OrderDetailsContent({ order }: { order: Order }) {
               {editing ? "Details" : "Edit"}
             </Button>
           )}
+          <OrderActions order={order} />
           {order.priority === "rush" && <RushBadge />}
           <OrderStatusChip status={order.status} />
         </div>

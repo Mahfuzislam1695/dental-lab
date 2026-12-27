@@ -275,9 +275,11 @@ describe.each(CLIENT_ROLES)("client role %s", (role) => {
     expect(getAllowedStatuses(context)).toEqual([]);
   });
 
-  it("can never cancel", () => {
+  it("can cancel only before the lab has started", () => {
     for (const status of ORDER_STATUSES) {
-      expect(getStatusTools({ status, role, messages: chat(role) }).canCancel).toBe(false);
+      expect(getStatusTools({ status, role, messages: chat(role) }).canCancel).toBe(
+        status === "ASSIGNED"
+      );
     }
   });
 });

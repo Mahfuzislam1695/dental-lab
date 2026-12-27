@@ -19,6 +19,8 @@ export const ACCESS_GROUPS = {
   platform: ["admin", "employee"],
   /** Platform admin only. */
   superAdmin: ["admin"],
+  /** The account of a service lab, which is paid for completed work. */
+  serviceLab: ["serviceAdmin"],
   /** The account of a lab itself, which owns its subscription. */
   labAdmin: ["clientAdmin", "serviceAdmin"],
 } as const satisfies Record<string, readonly UserRole[]>;

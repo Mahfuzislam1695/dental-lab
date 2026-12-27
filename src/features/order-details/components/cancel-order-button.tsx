@@ -42,9 +42,13 @@ export function CancelOrderButton({ orderId }: { orderId: number }) {
 
   const confirmCancel = (input: CancelOrderInput) => {
     cancelOrder.mutate(input, {
-      onSuccess: () => {
+      onSuccess: (cancelled) => {
         setOpen(false);
-        toast.success("Order cancelled and payment refunded");
+        toast.success(
+          cancelled.paymentInfo.refundedAt
+            ? "Order cancelled and payment refunded"
+            : "Order cancelled"
+        );
       },
       onError: () => toast.error("Couldn't cancel the order. Please try again."),
     });

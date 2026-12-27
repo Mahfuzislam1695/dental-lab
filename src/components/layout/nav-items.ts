@@ -44,6 +44,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   { href: "/analytics", label: "Analytics", icon: ChartColumn, roles: ANY_ADMIN },
   { href: "/payout", label: "Payout", icon: CreditCard, roles: ["admin"] },
+  { href: "/payout-status", label: "Payout Status", icon: CreditCard, roles: ["serviceAdmin"] },
   { href: "/billing", label: "Billing", icon: Receipt, roles: ["clientAdmin", "serviceAdmin"] },
   { href: "/subscriptions", label: "Subscriptions", icon: WalletCards, roles: ["admin"] },
   { href: "/plans", label: "Plans", icon: Layers, roles: ["admin"] },
