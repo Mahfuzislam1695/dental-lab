@@ -16,7 +16,7 @@ export function PastDueNotice({ subscription }: { subscription: Subscription }) 
   return (
     <div
       role="alert"
-      className="mt-4 flex items-start gap-3 rounded-xl border border-rush/40 bg-rush-bg px-4 py-3 text-left text-sm text-rush"
+      className="flex items-start gap-3 rounded-xl border border-rush/40 bg-rush-bg px-4 py-3 text-left text-sm text-rush"
     >
       <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
       <p>

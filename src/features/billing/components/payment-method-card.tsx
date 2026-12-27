@@ -52,8 +52,10 @@ export function PaymentMethodCard({ overview }: { overview: BillingOverview }) {
   return (
     <BillingSection title="Payment method" card>
       {paymentMethod ? (
-        <p className="flex items-center gap-3 text-sm text-ink">
-          <CreditCard aria-hidden className="size-6 shrink-0 text-brand-solid-fg" />
+        <p className="flex items-center gap-3 rounded-xl border border-rule bg-tile p-3 text-sm text-ink">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-pale-button text-brand-fg">
+            <CreditCard aria-hidden className="size-5" />
+          </span>
           <span>
             <span className="font-semibold">
               {paymentMethod.brand} <span aria-hidden>••••</span>
@@ -97,7 +99,7 @@ export function PaymentMethodCard({ overview }: { overview: BillingOverview }) {
         )}
       </div>
       {paymentMethod && plan.monthlyPrice > 0 && (
-        <p className="mt-2 text-xs text-label">
+        <p className="mt-3 text-xs text-label">
           A paid plan needs a card. To remove it, switch to the free plan first.
         </p>
       )}
