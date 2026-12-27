@@ -19,7 +19,11 @@ interface DeliveryFieldsProps {
   rushFeePercent: number;
 }
 
-const radioClass = "size-5 shrink-0 accent-azure";
+const radioClass = "size-4 shrink-0 accent-azure";
+
+/** A radio button drawn as a card that lights up when chosen. */
+const choiceClass =
+  "mt-2 flex cursor-pointer items-center gap-2.5 rounded-xl border border-input bg-surface px-3 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand-solid-fg has-checked:border-brand-solid-fg has-checked:bg-pale-button has-focus-visible:outline-2 has-focus-visible:outline-ring";
 
 /** When the work is needed, how fast, and how it travels back. */
 export function DeliveryFields({
@@ -38,13 +42,13 @@ export function DeliveryFields({
   const tooEarly = dueDate !== "" && dueDate < earliestDueDate;
 
   return (
-    <section className="mt-6 text-left">
+    <section className="text-left">
       <IconHeading>Delivery</IconHeading>
       <div className="grid gap-6 md:grid-cols-3">
         <fieldset>
-          <legend className="text-base text-label">Priority</legend>
+          <legend className="text-sm font-medium text-ink-soft">Priority</legend>
           {ORDER_PRIORITIES.map((priority) => (
-            <label key={priority} className="flex cursor-pointer items-center gap-2 py-1.5">
+            <label key={priority} className={choiceClass}>
               <input
                 type="radio"
                 value={priority}
@@ -53,8 +57,8 @@ export function DeliveryFields({
               />
               {PRIORITY_LABELS[priority]}
               {priority === "rush" && (
-                <span className="text-sm text-detail-label">
-                  (+{rushFeePercent}%, half the turnaround)
+                <span className="text-xs font-normal text-detail-label">
+                  +{rushFeePercent}%, half the turnaround
                 </span>
               )}
             </label>
@@ -86,9 +90,9 @@ export function DeliveryFields({
         </FormField>
 
         <fieldset>
-          <legend className="text-base text-label">Shipping</legend>
+          <legend className="text-sm font-medium text-ink-soft">Shipping</legend>
           {SHIPPING_METHODS.map((method) => (
-            <label key={method} className="flex cursor-pointer items-center gap-2 py-1.5">
+            <label key={method} className={choiceClass}>
               <input
                 type="radio"
                 value={method}

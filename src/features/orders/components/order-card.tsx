@@ -5,8 +5,10 @@ import { OverdueBadge, RushBadge } from "@/components/shared/order-flags";
 import { ServiceIcon } from "@/components/shared/service-icon";
 import { OrderStatusBadge } from "@/components/shared/status-badge";
 import { formatDateKey } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { Order } from "@/types/order";
 
+import { describeDue } from "../attention";
 import { isOverdue } from "../due-date";
 import { getPatientName } from "../filter-orders";
 
@@ -25,6 +27,8 @@ export function getProductSummary(order: Pick<Order, "serviceDetails">): string 
 
 export function OrderCard({ order, showPatient, today }: OrderCardProps) {
   const first = order.serviceDetails.at(0);
+  const due = describeDue(order, today);
+  const late = isOverdue(order, today);
 
   return (
     <li className="rounded-xl border border-rule bg-surface shadow-order-card transition-[border-color,box-shadow,translate] hover:-translate-y-0.5 hover:border-brand-solid-fg/50 hover:shadow-paper-raised motion-reduce:hover:translate-y-0">
@@ -44,25 +48,35 @@ export function OrderCard({ order, showPatient, today }: OrderCardProps) {
             {getProductSummary(order)}
           </p>
         </div>
-        <div className="mt-auto flex items-end justify-between gap-2 border-t border-rule pt-3">
-          <div className="flex min-w-0 flex-col gap-1 text-sm text-ink-soft">
-            <p className="flex items-center gap-2">
-              <CalendarClock aria-hidden className="size-4 shrink-0 text-hint" />
-              <span className="sr-only">Due date</span>
-              {formatDateKey(order.dueDate)}
-            </p>
-            {showPatient && (
-              <p className="flex items-center gap-2">
-                <User aria-hidden className="size-4 shrink-0 text-hint" />
-                <span className="sr-only">Patient</span>
-                <span className="min-w-0 truncate">{getPatientName(order)}</span>
-              </p>
-            )}
-          </div>
-          <div className="flex shrink-0 flex-col items-end gap-1">
+        {(order.priority === "rush" || late) && (
+          <div className="flex flex-wrap items-center gap-1.5">
             {order.priority === "rush" && <RushBadge />}
-            {isOverdue(order, today) && <OverdueBadge />}
+            {late && <OverdueBadge />}
           </div>
+        )}
+        <div className="mt-auto flex flex-col gap-1 border-t border-rule pt-3 text-sm text-ink-soft">
+          <p className="flex flex-wrap items-center gap-x-2">
+            <CalendarClock aria-hidden className="size-4 shrink-0 text-hint" />
+            <span className="sr-only">Due date</span>
+            <span className="whitespace-nowrap">{formatDateKey(order.dueDate)}</span>
+            {due && (
+              <span
+                className={cn(
+                  "text-xs whitespace-nowrap",
+                  late ? "font-medium text-rush" : "text-label"
+                )}
+              >
+                {due}
+              </span>
+            )}
+          </p>
+          {showPatient && (
+            <p className="flex items-center gap-2">
+              <User aria-hidden className="size-4 shrink-0 text-hint" />
+              <span className="sr-only">Patient</span>
+              <span className="min-w-0 truncate">{getPatientName(order)}</span>
+            </p>
+          )}
         </div>
       </Link>
     </li>

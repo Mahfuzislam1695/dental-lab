@@ -1,14 +1,18 @@
 "use client";
 
+import Link from "next/link";
+import { Plus } from "lucide-react";
+
 import { useState } from "react";
 
 import { ThemeMenu } from "@/components/shared/theme-menu";
 import { EmailVerificationBanner } from "@/features/auth/components/email-verification-banner";
 import { useCurrentUser } from "@/features/auth/session-context";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
-import { ROLE_LABELS } from "@/lib/roles";
+import { canPlaceOrders, ROLE_LABELS } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
+import { OrderJump } from "./order-jump";
 import { Sidebar } from "./sidebar";
 import { useIsCompact } from "./use-is-compact";
 
@@ -40,6 +44,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="truncate">{ROLE_LABELS[user.userRole]}</span>
           </p>
           <div className="flex items-center gap-2">
+            <OrderJump />
+            {canPlaceOrders(user.userRole) && (
+              <Link
+                href="/orders/add"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-solid pr-3.5 pl-2.5 text-sm font-semibold text-white shadow-paper transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid-fg max-sm:hidden"
+              >
+                <Plus aria-hidden className="size-4" />
+                New order
+              </Link>
+            )}
             <ThemeMenu />
             <NotificationBell />
           </div>

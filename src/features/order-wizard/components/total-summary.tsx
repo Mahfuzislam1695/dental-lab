@@ -11,7 +11,7 @@ export function TotalSummary({ quote, currency }: TotalSummaryProps) {
   const money = (cents: number) => formatMoney(cents, currency);
 
   return (
-    <dl className="font-medium">
+    <dl className="text-sm font-medium">
       {quote.lines.map((line) => (
         <div key={line.productId} className="grid grid-cols-3 gap-4 py-1">
           <dt className="text-detail-label">{line.productName}</dt>

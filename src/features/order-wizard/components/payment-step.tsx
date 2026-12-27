@@ -2,11 +2,11 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useShallow } from "zustand/react/shallow";
 
 import { CardForm, type CardDetails } from "@/components/shared/card-form";
-import { PageCard } from "@/components/shared/page-card";
 import { ErrorState, LoadingState } from "@/components/shared/states";
 import { PRIORITY_LABELS, SHIPPING_METHOD_LABELS } from "@/features/orders/labels";
 import { useSavedCardQuery } from "@/features/payments/queries";
@@ -18,6 +18,7 @@ import { buildOrderDraft } from "../draft";
 import { useCheckoutMutation, useQuoteQuery } from "../queries";
 import { useOrderWizardStore } from "../store";
 import { TotalSummary } from "./total-summary";
+import { WizardSteps } from "./wizard-steps";
 
 /** What to tell the user when the order could not be placed, by the reason it failed. */
 function describeCheckoutError(error: unknown): React.ReactNode {
@@ -87,40 +88,52 @@ export function PaymentStep() {
   };
 
   return (
-    <PageCard className="flex flex-col items-center">
-      <h1 className="my-5 text-2xl font-bold">Review and pay</h1>
-      <section className="w-1/2 border border-detail-label p-4 max-md:w-full">
-        <h2 className="text-center font-semibold">Total payment summary</h2>
-        <TotalSummary quote={quote} currency={currency} />
-        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 border-t pt-2 text-sm">
-          <dt className="text-detail-label">Due date</dt>
-          <dd>{formatDateKey(form.dueDate)}</dd>
-          <dt className="text-detail-label">Priority</dt>
-          <dd>{PRIORITY_LABELS[form.priority]}</dd>
-          <dt className="text-detail-label">Shipping</dt>
-          <dd>{SHIPPING_METHOD_LABELS[form.shippingMethod]}</dd>
-        </dl>
-      </section>
-      <p className="my-5 font-bold">Pay: {total}</p>
-      <div className="w-1/2 max-md:w-full">
-        <CardForm
-          payLabel={`Pay ${total}`}
-          pending={checkout.isPending}
-          declineMessage={
-            isApiError(checkout.error, "CARD_DECLINED") ? "Your card was declined." : null
-          }
-          savedCard={savedCard}
-          onPay={pay}
-        />
-        <button
-          type="button"
-          disabled={checkout.isPending}
-          onClick={backToForm}
-          className="mt-6 text-sm font-medium text-primary underline-offset-2 hover:underline disabled:opacity-50"
-        >
-          Back to the order form
-        </button>
+    <div className="mt-4 pb-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Review and pay</h1>
+        <WizardSteps current={1} />
       </div>
-    </PageCard>
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+        <section className="rounded-2xl border border-rule bg-surface p-6 text-left shadow-paper">
+          <h2 className="text-lg font-semibold text-ink">Total payment summary</h2>
+          <div className="mt-3">
+            <TotalSummary quote={quote} currency={currency} />
+          </div>
+          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-rule pt-4 text-sm">
+            <dt className="text-detail-label">Due date</dt>
+            <dd className="font-medium text-ink">{formatDateKey(form.dueDate)}</dd>
+            <dt className="text-detail-label">Priority</dt>
+            <dd className="font-medium text-ink">{PRIORITY_LABELS[form.priority]}</dd>
+            <dt className="text-detail-label">Shipping</dt>
+            <dd className="font-medium text-ink">{SHIPPING_METHOD_LABELS[form.shippingMethod]}</dd>
+          </dl>
+          <button
+            type="button"
+            disabled={checkout.isPending}
+            onClick={backToForm}
+            className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-2 hover:underline disabled:opacity-50"
+          >
+            <ArrowLeft aria-hidden className="size-4" />
+            Back to the order form
+          </button>
+        </section>
+        <section className="rounded-2xl border border-rule bg-surface p-6 text-left shadow-paper-raised">
+          <p className="font-mono text-xs tracking-widest text-label uppercase">Amount to pay</p>
+          <p className="mt-1 mb-4 font-heading text-4xl font-semibold text-ink tabular-nums">
+            <span className="sr-only">Pay: </span>
+            {total}
+          </p>
+          <CardForm
+            payLabel={`Pay ${total}`}
+            pending={checkout.isPending}
+            declineMessage={
+              isApiError(checkout.error, "CARD_DECLINED") ? "Your card was declined." : null
+            }
+            savedCard={savedCard}
+            onPay={pay}
+          />
+        </section>
+      </div>
+    </div>
   );
 }

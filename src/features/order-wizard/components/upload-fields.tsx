@@ -50,7 +50,7 @@ export function UploadFields() {
   };
 
   return (
-    <div className="mt-6 grid gap-8 text-left md:grid-cols-2">
+    <div className="grid gap-8 text-left md:grid-cols-2">
       <section>
         <IconHeading>Upload prescription</IconHeading>
         <p className="my-4 text-label">{ACCEPTED_FILE_HINT}</p>

@@ -9,7 +9,7 @@ import { SectionEyebrow } from "./section-eyebrow";
 /** What a digital prescription holds, next to the kinds of work that can be ordered. */
 export function PrescriptionSection() {
   return (
-    <section aria-labelledby="prescription-heading" className="bg-app py-24">
+    <section aria-labelledby="prescription-heading" className="bg-surface py-24">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-2">
         <div>
           <SectionEyebrow>Digital prescriptions</SectionEyebrow>

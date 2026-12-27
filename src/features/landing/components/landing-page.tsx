@@ -1,5 +1,6 @@
 import { AudiencesSection } from "./audiences-section";
 import { CtaSection } from "./cta-section";
+import { FaqSection } from "./faq-section";
 import { FeaturesSection } from "./features-section";
 import { HeroSection } from "./hero-section";
 import { PrescriptionSection } from "./prescription-section";
@@ -28,6 +29,7 @@ export function LandingPage() {
             <PricingSection />
           </div>
         </div>
+        <FaqSection />
       </main>
       <SiteFooter />
     </div>

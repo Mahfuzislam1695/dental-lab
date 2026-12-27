@@ -17,9 +17,9 @@ interface ToothChartProps {
 
 /** Quadrants in reading order, with the rules that draw the cross between them. */
 const QUADRANTS = [
-  { teeth: TOOTH_QUADRANTS.upperRight, border: "border-b xl:border-r" },
+  { teeth: TOOTH_QUADRANTS.upperRight, border: "border-b lg:border-r" },
   { teeth: TOOTH_QUADRANTS.upperLeft, border: "border-b" },
-  { teeth: TOOTH_QUADRANTS.lowerRight, border: "max-xl:border-b xl:border-r" },
+  { teeth: TOOTH_QUADRANTS.lowerRight, border: "max-lg:border-b lg:border-r" },
   { teeth: TOOTH_QUADRANTS.lowerLeft, border: "" },
 ] as const;
 
@@ -31,10 +31,10 @@ export function ToothChart({ selected, locked, onToggle }: ToothChartProps) {
     <div
       role="group"
       aria-label="Teeth"
-      className="grid rounded border border-service-border bg-service p-2 xl:grid-cols-2"
+      className="grid rounded-xl border border-service-border bg-service p-3 lg:grid-cols-2"
     >
       {QUADRANTS.map(({ teeth, border }) => (
-        <div key={teeth[0]} className={cn("grid grid-cols-8 gap-0.5 border-grid-line p-1", border)}>
+        <div key={teeth[0]} className={cn("grid grid-cols-8 gap-1 border-grid-line p-2", border)}>
           {teeth.map((tooth) => {
             const isLocked = locked.includes(tooth);
             const isPicked = isLocked || selected.includes(tooth);
@@ -48,9 +48,11 @@ export function ToothChart({ selected, locked, onToggle }: ToothChartProps) {
                   disabled={isLocked}
                   onClick={() => onToggle(tooth)}
                   className={cn(
-                    "w-full rounded border border-tooth-border text-center transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
-                    numbering === "palmer" ? "text-[11px] leading-5" : "text-[13px]",
-                    isPicked ? "bg-brand text-white" : "bg-tooth text-strong hover:bg-brand/15"
+                    "h-9 w-full rounded-lg border text-center font-mono font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
+                    numbering === "palmer" ? "text-[11px]" : "text-sm",
+                    isPicked
+                      ? "border-brand-solid bg-brand-solid text-white"
+                      : "border-tooth-border bg-tooth text-strong hover:border-brand-solid-fg hover:bg-brand/15"
                   )}
                 >
                   {label}

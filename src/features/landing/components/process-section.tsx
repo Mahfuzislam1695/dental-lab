@@ -7,7 +7,7 @@ export function ProcessSection() {
     <section
       id={SECTION_IDS.howItWorks}
       aria-labelledby="process-heading"
-      className="scroll-mt-16 bg-surface py-24"
+      className="scroll-mt-16 bg-app py-24"
     >
       <div className="mx-auto max-w-6xl px-6">
         <div className="max-w-2xl">

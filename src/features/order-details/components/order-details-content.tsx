@@ -17,6 +17,7 @@ import { HistoryPanel } from "./history-panel";
 import { OrderActions } from "./order-actions";
 import { OrderEditForm } from "./order-edit-form";
 import { OrderNotices } from "./order-notices";
+import { OrderProgress } from "./order-progress";
 import { OrderStatusChip } from "./order-status-chip";
 import { PrescriptionCard } from "./prescription-card";
 import { TeethDetailsView } from "./teeth-details-view";
@@ -71,6 +72,7 @@ export function OrderDetailsContent({ order }: { order: Order }) {
         </div>
       </div>
 
+      <OrderProgress status={order.status} role={userRole} />
       <OrderNotices order={order} role={userRole} />
 
       <div className="grid gap-6 lg:grid-cols-12">

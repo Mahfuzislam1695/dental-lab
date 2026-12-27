@@ -95,9 +95,16 @@ export function ServicePicker() {
   };
 
   return (
-    <div className="mt-6 grid gap-8 text-left md:grid-cols-2">
+    <div className="flex flex-col gap-6 text-left">
       <section>
-        <IconHeading>{picksArches ? "Select arch" : "Select teeth"}</IconHeading>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <IconHeading>{picksArches ? "Select arch" : "Select teeth"}</IconHeading>
+          <p className="text-sm text-label" aria-live="polite">
+            {targets.length === 0
+              ? `Pick the ${picksArches ? "arch" : "teeth"}, then choose the service below.`
+              : `${targets.length} picked`}
+          </p>
+        </div>
         {picksArches ? (
           <ArchPicker selected={targets} locked={locked} onToggle={toggleTarget} />
         ) : (
