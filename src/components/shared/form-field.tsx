@@ -19,13 +19,13 @@ export const errorId = (controlId: string): string => `${controlId}-error`;
  */
 export function FormField({ label, htmlFor, error, className, children }: FormFieldProps) {
   return (
-    <div className={cn("pt-6 pl-6 text-left text-sm text-ink", className)}>
-      <label htmlFor={htmlFor} className="mb-2 block text-base text-label">
+    <div className={cn("pt-5 text-left text-sm text-ink", className)}>
+      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-ink-soft">
         {label}
       </label>
       {children}
       {error && (
-        <p id={errorId(htmlFor)} role="alert" className="mt-0.5 text-xs text-destructive">
+        <p id={errorId(htmlFor)} role="alert" className="mt-1 text-xs text-destructive">
           {error}
         </p>
       )}
@@ -44,5 +44,5 @@ export function fieldA11y(id: string, error: string | undefined) {
 
 /** Bold title above a group of fields, e.g. "User profile details". */
 export function FormSectionTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="ml-4 text-left font-semibold text-strong">{children}</h2>;
+  return <h2 className="text-left text-lg font-semibold text-ink">{children}</h2>;
 }

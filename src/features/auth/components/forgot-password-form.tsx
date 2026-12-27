@@ -72,7 +72,7 @@ export function ForgotPasswordForm() {
         />
       </AuthField>
 
-      <div className="mt-10 flex items-center justify-center">
+      <div className="mt-8 grid">
         <GradientButton type="submit" loading={requestReset.isPending}>
           Send reset link
         </GradientButton>

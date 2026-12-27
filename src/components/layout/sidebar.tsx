@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Menu, User } from "lucide-react";
+import { LogOut, PanelLeftClose, User } from "lucide-react";
 
 import { useCurrentUser } from "@/features/auth/session-context";
 import { useLogout } from "@/features/auth/use-logout";
@@ -19,12 +19,16 @@ interface SidebarProps {
 }
 
 const itemClass =
-  "flex items-center gap-3 rounded-md px-4 py-2 text-nav-muted transition-colors hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-white";
+  "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-nav-muted transition-colors hover:bg-white/8 hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-white";
+
+/** The current page: a lighter row with a bar in the accent colour on its left edge. */
+const activeClass =
+  "bg-white/10 text-white before:absolute before:inset-y-1.5 before:-left-3 before:w-1 before:rounded-r-full before:bg-wax";
 
 function LogoTile() {
   return (
-    <span className="flex items-center justify-center rounded-lg border border-dotted border-tile-border bg-tile">
-      <Image src="/assets/tooth.png" alt="" width={40} height={40} className="h-10 w-auto" />
+    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
+      <Image src="/assets/tooth.png" alt="" width={40} height={40} className="h-7 w-auto" />
     </span>
   );
 }
@@ -34,50 +38,49 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const user = useCurrentUser();
   const logout = useLogout();
   const items = getNavItems(user.userRole);
+  const onProfile = isNavItemActive("/me", pathname);
 
   return (
     <aside
       className={cn(
-        "fixed top-0 left-0 z-30 h-[97%] p-4 transition-[width] print:hidden",
-        collapsed ? "w-24" : "w-60"
+        "fixed inset-y-0 left-0 z-30 bg-sidebar transition-[width] print:hidden",
+        collapsed ? "w-18" : "w-60"
       )}
     >
-      <nav
-        aria-label="Main"
-        className="grid h-full grid-cols-1 grid-rows-[auto_1fr_auto] gap-4 rounded-lg bg-sidebar"
-      >
+      <nav aria-label="Main" className="grid h-full grid-cols-1 grid-rows-[auto_1fr_auto]">
         {collapsed ? (
           <button
             type="button"
             onClick={onToggle}
             disabled={!onToggle}
             aria-label="Expand sidebar"
-            className="mt-4 flex justify-center disabled:cursor-default"
+            className="flex h-16 items-center justify-center disabled:cursor-default"
           >
             <LogoTile />
           </button>
         ) : (
-          <div className="flex justify-between p-4">
-            <div className="flex items-center gap-2">
+          <div className="flex h-16 items-center justify-between gap-2 px-4">
+            <div className="flex min-w-0 items-center gap-3">
               <LogoTile />
-              <div className="flex flex-col justify-center text-white">
-                <span className="text-base font-bold">DentalLab</span>
-                <span className="text-[13px] font-light">{user.country || "CANADA"}</span>
+              <div className="flex min-w-0 flex-col text-white">
+                <span className="font-heading text-lg leading-5 font-semibold">DentalLab</span>
+                <span className="truncate font-mono text-[11px] tracking-wider text-nav-muted uppercase">
+                  {user.country || "Canada"}
+                </span>
               </div>
             </div>
             <button
               type="button"
               onClick={onToggle}
               aria-label="Collapse sidebar"
-              className="flex items-center justify-center text-white"
+              className="flex size-8 shrink-0 items-center justify-center rounded-lg text-nav-muted transition-colors hover:bg-white/8 hover:text-white"
             >
-              <Menu className="size-6" />
+              <PanelLeftClose className="size-5" />
             </button>
           </div>
         )}
 
-        {/* The platform admin has many entries; they move closer so "Logout" stays in view. */}
-        <ul className={cn("flex flex-col overflow-y-auto", items.length > 10 ? "gap-1" : "gap-4")}>
+        <ul className="flex flex-col gap-1 overflow-y-auto px-3 py-3">
           {items.map(({ href, label, icon: Icon }) => {
             const active = isNavItemActive(href, pathname);
             return (
@@ -87,44 +90,40 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                   aria-current={active ? "page" : undefined}
                   aria-label={collapsed ? label : undefined}
                   title={collapsed ? label : undefined}
-                  className={cn(itemClass, active && "text-white", collapsed && "justify-center")}
+                  className={cn(itemClass, active && activeClass, collapsed && "justify-center")}
                 >
-                  <Icon className="size-6 shrink-0" />
+                  <Icon className="size-5 shrink-0" />
                   {!collapsed && <span>{label}</span>}
                 </Link>
               </li>
             );
           })}
-          <li>
-            <button
-              type="button"
-              onClick={logout}
-              aria-label={collapsed ? "Logout" : undefined}
-              title={collapsed ? "Logout" : undefined}
-              className={cn(itemClass, "w-full", collapsed && "justify-center")}
-            >
-              <LogOut className="size-6 shrink-0" />
-              {!collapsed && <span>Logout</span>}
-            </button>
-          </li>
         </ul>
 
-        <Link
-          href="/me"
-          aria-current={isNavItemActive("/me", pathname) ? "page" : undefined}
-          aria-label={collapsed ? "My profile" : undefined}
-          className={cn(
-            itemClass,
-            "mb-2",
-            isNavItemActive("/me", pathname) && "text-white",
-            collapsed && "justify-center"
-          )}
-        >
-          <span className="flex w-fit shrink-0 rounded-lg bg-user-chip p-0.5 text-white">
-            <User className="size-6" />
-          </span>
-          {!collapsed && <span className="min-w-0 truncate">Hi {user.firstName}!</span>}
-        </Link>
+        <div className="flex flex-col gap-1 border-t border-white/10 px-3 py-3">
+          <Link
+            href="/me"
+            aria-current={onProfile ? "page" : undefined}
+            aria-label={collapsed ? "My profile" : undefined}
+            title={collapsed ? "My profile" : undefined}
+            className={cn(itemClass, onProfile && activeClass, collapsed && "justify-center")}
+          >
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-user-chip text-white">
+              <User className="size-4" />
+            </span>
+            {!collapsed && <span className="min-w-0 truncate">Hi {user.firstName}!</span>}
+          </Link>
+          <button
+            type="button"
+            onClick={logout}
+            aria-label={collapsed ? "Logout" : undefined}
+            title={collapsed ? "Logout" : undefined}
+            className={cn(itemClass, "w-full", collapsed && "justify-center")}
+          >
+            <LogOut className="size-5 shrink-0" />
+            {!collapsed && <span>Logout</span>}
+          </button>
+        </div>
       </nav>
     </aside>
   );

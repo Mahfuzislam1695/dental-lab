@@ -10,8 +10,10 @@ interface DetailCardProps {
 /** Bordered card holding one group of read-only order details. */
 export function DetailCard({ title, className, children }: DetailCardProps) {
   return (
-    <section className={cn("rounded-lg border border-card-line p-4 text-left", className)}>
-      {title && <h3 className="mb-2 font-medium">{title}</h3>}
+    <section
+      className={cn("rounded-xl border border-card-line bg-surface p-5 text-left", className)}
+    >
+      {title && <h3 className="mb-3 text-base font-semibold text-ink">{title}</h3>}
       {children}
     </section>
   );

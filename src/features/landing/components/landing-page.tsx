@@ -11,20 +11,19 @@ import { SiteHeader } from "./site-header";
 /** The public marketing page at `/home`. */
 export function LandingPage() {
   return (
-    // `text-strong`: the landing page uses plain black body copy, not the app's ink colour.
-    <div className="text-strong">
+    <div className="text-ink">
       <SiteHeader />
       <main>
         <HeroSection />
         <ProcessSection />
         <PrescriptionSection />
         <FeaturesSection />
-        {/* These two share one gradient backdrop. */}
-        <div className="bg-linear-to-b from-[#6e44ff] to-[#b06ab3] py-8">
+        {/* These two share one dark band. */}
+        <div className="bg-sidebar">
           <AudiencesSection />
           <CtaSection />
         </div>
-        <div className="bg-surface py-16">
+        <div className="bg-app py-24">
           <div className="mx-auto max-w-6xl px-6">
             <PricingSection />
           </div>

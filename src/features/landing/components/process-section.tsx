@@ -7,17 +7,20 @@ export function ProcessSection() {
     <section
       id={SECTION_IDS.howItWorks}
       aria-labelledby="process-heading"
-      className="scroll-mt-20 bg-surface py-16 text-center"
+      className="scroll-mt-16 bg-surface py-24"
     >
-      <div className="mx-auto max-w-5xl px-4">
-        <SectionEyebrow centered>Our Process</SectionEyebrow>
-        <h2 id="process-heading" className="mb-6 text-4xl font-bold text-gray-800">
-          How it works
-        </h2>
-        <p className="mx-auto mb-12 max-w-2xl text-gray-600">
-          Every order follows the same three steps, and both labs see where it stands at any moment.
-        </p>
-        <ol className="grid gap-8 sm:grid-cols-3">
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="max-w-2xl">
+          <SectionEyebrow>Our Process</SectionEyebrow>
+          <h2 id="process-heading" className="text-4xl font-semibold tracking-tight text-ink">
+            How it works
+          </h2>
+          <p className="mt-4 text-lg text-label">
+            Every order follows the same three steps, and both labs see where it stands at any
+            moment.
+          </p>
+        </div>
+        <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-rule bg-rule sm:grid-cols-3">
           {PROCESS_STEPS.map((step) => (
             <ProcessStepItem key={step.number} step={step} />
           ))}

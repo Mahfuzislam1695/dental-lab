@@ -23,7 +23,7 @@ export function LabSpecificationBox({ title, description }: LabSpecificationBoxP
     <div className="flex items-center justify-between gap-2 rounded-lg bg-file-row p-2 text-sm">
       <span className="min-w-0 wrap-break-word">{title}</span>
       <Dialog>
-        <DialogTrigger className="shrink-0 rounded border border-primary/50 px-2.5 py-1 text-[13px] font-medium text-primary transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring">
+        <DialogTrigger className="shrink-0 rounded-lg border border-input bg-surface px-2.5 py-1 text-[13px] font-medium text-ink transition-colors hover:border-brand-solid-fg hover:bg-pale-button focus-visible:outline-2 focus-visible:outline-ring">
           View Details
         </DialogTrigger>
         <DialogContent>

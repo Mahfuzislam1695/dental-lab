@@ -18,7 +18,7 @@ export function LabTypeChoice() {
 
   return (
     <fieldset className="mt-6" aria-describedby={error ? errorId("userRole") : undefined}>
-      <legend className="ml-3 text-sm font-bold tracking-wide text-gray-700">Lab type*</legend>
+      <legend className="text-sm font-medium text-ink-soft">Lab type*</legend>
       <div className="mt-2 ml-3 flex flex-wrap gap-6">
         {LAB_TYPES.map((type) => (
           <label key={type} className="flex cursor-pointer items-center gap-2 text-base text-ink">

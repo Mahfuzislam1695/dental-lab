@@ -86,7 +86,7 @@ export function AcceptInvitationForm({ token, invitation }: AcceptInvitationForm
 
       <TermsCheckbox registration={register("acceptTerms")} error={errors.acceptTerms?.message} />
 
-      <div className="mt-10 flex items-center justify-center">
+      <div className="mt-8 grid">
         <GradientButton type="submit" loading={acceptInvitation.isPending}>
           Create my account
         </GradientButton>

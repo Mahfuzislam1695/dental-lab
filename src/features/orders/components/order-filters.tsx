@@ -49,21 +49,21 @@ export function OrderFilters({
   const placeholder = showPatient ? "Search ID or patient name" : "Search ID";
 
   return (
-    <div className="mb-4 flex items-center justify-between gap-4 max-xl:flex-col max-xl:items-start">
+    <div className="mb-4 flex items-start justify-between gap-4 max-xl:flex-col">
       <UnderlineInput
         type="search"
         aria-label={placeholder}
         placeholder={placeholder}
         value={search}
         onChange={(event) => onSearchChange(event.target.value)}
-        className="w-1/3 text-sm max-xl:w-[95%]"
+        className="w-72 shrink-0 max-xl:w-full"
       />
       <RadioFilter
         legend="Filter by status"
         options={STATUS_OPTIONS}
         value={status}
         onChange={onStatusChange}
-        className="mt-2 max-md:grid max-md:grid-cols-2"
+        className="xl:justify-end"
       >
         <NativeSelect
           aria-label="Show"

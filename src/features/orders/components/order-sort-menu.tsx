@@ -24,7 +24,7 @@ export function OrderSortMenu({ sort, onSortChange, allowPatientName }: OrderSor
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Sort orders"
-        className="flex items-center justify-center rounded-lg bg-azure px-2 py-1 text-white transition-colors hover:bg-azure-hover"
+        className="flex size-8 items-center justify-center rounded-lg border border-input bg-surface text-ink-soft transition-colors hover:border-brand-solid-fg hover:bg-pale-button hover:text-ink"
       >
         <ArrowUpDown className="size-4" />
       </DropdownMenuTrigger>

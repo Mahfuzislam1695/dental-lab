@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Bricolage_Grotesque, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 
 import { Providers } from "@/components/providers";
 import { siteConfig } from "@/config/site";
@@ -7,10 +7,21 @@ import { THEME_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+/** Headings and large figures. */
+const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"] });
+
+/** Everything that is read or typed. */
+const body = IBM_Plex_Sans({
+  variable: "--font-body",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700"],
+});
+
+/** Order numbers, tooth numbers and other identifiers, as on a lab work ticket. */
+const code = IBM_Plex_Mono({
+  variable: "--font-code",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -28,8 +39,8 @@ export const metadata: Metadata = {
 /** Colours the browser's own bars; they follow the device, as the page does by default. */
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ebf1f9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1220" },
+    { media: "(prefers-color-scheme: light)", color: "#eef2f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1414" },
   ],
 };
 
@@ -39,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-theme="light"
-      className={`${poppins.variable} h-full antialiased`}
+      className={`${display.variable} ${body.variable} ${code.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

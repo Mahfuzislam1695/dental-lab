@@ -1,12 +1,14 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 
-/** Small sky-blue link button in a page heading, e.g. "Add new lab". */
+/** Link button in a page heading that leads to a "new record" form, e.g. "Add new lab". */
 export function AddLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link
       href={href}
-      className="w-fit rounded-lg bg-azure px-4 py-1 text-white transition-colors hover:bg-azure-hover"
+      className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-brand-solid py-2 pr-4 pl-3 text-sm font-semibold text-white shadow-paper transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid-fg"
     >
+      <Plus aria-hidden className="size-4" />
       {children}
     </Link>
   );

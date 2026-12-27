@@ -11,7 +11,7 @@ export function AcceptInvitationScreen() {
       <Suspense fallback={<TokenFallback />}>
         <AcceptInvitationPanel />
       </Suspense>
-      <p className="mt-6 text-center text-sm text-gray-500">
+      <p className="mt-6 text-sm text-label">
         Already have a password? <AuthLink href="/login">Sign in</AuthLink>
       </p>
     </AuthShell>

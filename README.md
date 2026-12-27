@@ -156,6 +156,16 @@ All colours are tokens in `src/app/globals.css`; the dark theme only gives them 
 When adding UI, use the tokens (`bg-surface`, `text-ink`, `text-brand-fg`, `border-rule`, ...)
 instead of `bg-white`, `text-black` or hex values, and both themes work without further changes.
 
+## Design
+
+One brand covers the landing page, the sign-in pages and the app: porcelain-white surfaces, a
+deep petrol-teal brand colour (`brand`, `brand-solid`, `sidebar`) and one warm amber accent
+(`wax`) that marks the current place: the active menu item, section labels, the main action on
+dark bands. Headings use Bricolage Grotesque (`font-heading`), text IBM Plex Sans, and
+identifiers such as order and tooth numbers IBM Plex Mono (`font-mono`), like a printed lab
+work ticket. Status colours are dark enough for white text. The sample work ticket on the
+landing and sign-in pages (`ticket-mock.tsx`) is drawn in markup and shows made-up data.
+
 ## Not included yet
 
 Translations. Lists are filtered, sorted and paged in the browser; paging on the

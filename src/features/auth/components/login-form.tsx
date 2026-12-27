@@ -104,7 +104,7 @@ export function LoginForm({ values }: LoginFormProps) {
         </AuthField>
       )}
 
-      <div className="mt-12 flex items-center justify-center">
+      <div className="mt-8 grid">
         <GradientButton type="submit" loading={login.isPending}>
           {needsCode ? "Verify and sign in" : "Login"}
         </GradientButton>

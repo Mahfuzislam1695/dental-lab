@@ -8,10 +8,11 @@ import { isOverdue } from "@/features/orders/due-date";
 import { PRIORITY_LABELS, SHIPPING_METHOD_LABELS } from "@/features/orders/labels";
 import { formatDate, formatDateKey, formatDateTime, formatMoney } from "@/lib/format";
 import { canSeePatient } from "@/lib/roles";
+import { cn } from "@/lib/utils";
 import type { Order } from "@/types/order";
 
 import { DetailCard } from "./detail-card";
-import { DetailList, type DetailItem } from "./detail-list";
+import { DetailStack, type DetailItem } from "./detail-list";
 import { FileList } from "./file-list";
 import { LabSpecificationBox } from "./lab-specification-box";
 import { ServiceList } from "./service-list";
@@ -72,42 +73,43 @@ export function PrescriptionCard({ order }: { order: Order }) {
   const [today] = useState(() => new Date());
 
   return (
-    <DetailCard className="flex flex-col gap-4">
-      <div>
-        <h3 className="mb-2 font-medium">Prescription details</h3>
-        {/* Service labs work from the order number; dentist and patient stay hidden. */}
-        <DetailList
-          items={
-            showsPatient
-              ? [
-                  { label: "Dentist", value: doctorName },
-                  { label: "Patient", value: `${patientFirstName} ${patientLastName}`.trim() },
-                ]
-              : [{ label: "Order Id", value: order.orderId }]
-          }
-        />
+    <div className="flex flex-col gap-4">
+      <div className={cn("grid gap-4", showsPatient ? "md:grid-cols-3" : "md:grid-cols-2")}>
+        <DetailCard title="Prescription details">
+          {/* Service labs work from the order number; dentist and patient stay hidden. */}
+          <DetailStack
+            items={
+              showsPatient
+                ? [
+                    { label: "Dentist", value: doctorName },
+                    { label: "Patient", value: `${patientFirstName} ${patientLastName}`.trim() },
+                  ]
+                : [{ label: "Order Id", value: order.orderId }]
+            }
+          />
+        </DetailCard>
+        <DetailCard title="Delivery">
+          <DetailStack items={getDeliveryItems(order, today)} />
+        </DetailCard>
+        {/* Service labs never see what the client lab paid. */}
+        {showsPatient && (
+          <DetailCard title="Payment">
+            <DetailStack items={getPaymentItems(order)} />
+          </DetailCard>
+        )}
       </div>
-      <div>
-        <h3 className="mb-2 font-medium">Delivery</h3>
-        <DetailList items={getDeliveryItems(order, today)} />
-      </div>
-      {/* Service labs never see what the client lab paid. */}
-      {showsPatient && (
-        <div>
-          <h3 className="mb-2 font-medium">Payment</h3>
-          <DetailList items={getPaymentItems(order)} />
-        </div>
-      )}
-      <div>
-        <h3 className="mb-2 font-medium">Comments/Notes</h3>
-        <p className="text-sm text-detail-label">{order.prescriptionComments || "None"}</p>
-      </div>
-      <div>
-        <h3 className="mb-2 font-medium">Lab Specification</h3>
-        <LabSpecificationBox title={order.labSpecification} description={order.labDescription} />
+      <div className="grid gap-4 md:grid-cols-2">
+        <DetailCard title="Comments/Notes">
+          <p className="text-sm whitespace-pre-wrap text-ink-soft">
+            {order.prescriptionComments || "None"}
+          </p>
+        </DetailCard>
+        <DetailCard title="Lab Specification">
+          <LabSpecificationBox title={order.labSpecification} description={order.labDescription} />
+        </DetailCard>
       </div>
       <FileList files={order.files} />
       <ServiceList services={order.serviceDetails} />
-    </DetailCard>
+    </div>
   );
 }

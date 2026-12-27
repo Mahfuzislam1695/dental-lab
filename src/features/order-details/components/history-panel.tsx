@@ -20,7 +20,7 @@ export function HistoryPanel({ order }: { order: Order }) {
   }
 
   return (
-    <aside aria-label="Order history" className="flex flex-col gap-8">
+    <aside aria-label="Order history" className="flex flex-col gap-4">
       <DetailCard>
         <ChatHistory messages={messages} status={order.status} />
         {canSendMessages(order.status) && (

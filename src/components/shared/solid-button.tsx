@@ -8,10 +8,10 @@ interface SolidButtonProps extends React.ComponentProps<"button"> {
 
 export const solidButtonClass = (variant: "solid" | "outline" = "solid"): string =>
   cn(
-    "inline-flex min-w-28 items-center justify-center gap-2 rounded-lg border border-brand-solid-fg px-4 py-3 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid-fg disabled:cursor-not-allowed disabled:opacity-70 max-md:mt-4",
+    "inline-flex min-w-28 items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid-fg disabled:cursor-not-allowed disabled:opacity-60 max-md:mt-4",
     variant === "solid"
-      ? "bg-brand-solid text-white hover:bg-brand"
-      : "bg-surface text-brand-solid-fg hover:bg-pale-button"
+      ? "border-transparent bg-brand-solid text-white shadow-paper hover:bg-brand"
+      : "border-input bg-surface text-ink hover:border-brand-solid-fg hover:bg-pale-button"
   );
 
 /** Primary action of a form or page. Shows a spinner while `loading`. */

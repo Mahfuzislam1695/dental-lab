@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Text controls with a single bottom rule, the look of every data-entry form
- * in the app. They are plain elements, so `register()` from react-hook-form
+ * The text controls of every data-entry form in the app: a bordered box that
+ * shows focus with a ring. The names are historical. They are plain elements, so `register()` from react-hook-form
  * can be spread straight onto them.
  */
 const underline =
-  "w-full border-0 border-b border-strong/40 bg-transparent px-0 pt-1 pb-1.25 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-strong/85 focus:border-b-2 focus:border-primary focus:pb-1 disabled:cursor-not-allowed disabled:border-dotted disabled:text-foreground/40 aria-invalid:border-destructive";
+  "w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground hover:border-strong/45 focus:border-primary focus:ring-3 focus:ring-primary/15 disabled:cursor-not-allowed disabled:border-dashed disabled:bg-muted disabled:text-foreground/50 aria-invalid:border-destructive aria-invalid:focus:ring-destructive/15";
 
 export function UnderlineInput({
   className,
@@ -26,7 +26,7 @@ export function UnderlineTextarea({
 
 export function UnderlineSelect({ className, children, ...props }: React.ComponentProps<"select">) {
   return (
-    <select className={cn(underline, "cursor-pointer pr-6", className)} {...props}>
+    <select className={cn(underline, "h-9.5 cursor-pointer pr-8", className)} {...props}>
       {children}
     </select>
   );

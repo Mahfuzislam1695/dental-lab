@@ -78,7 +78,7 @@ export function ChangePasswordForm({ temporary = false }: ChangePasswordFormProp
     // its left half, and is only as wide as its content.
     <div className="sm:w-1/2">
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-fit">
-        <h1 className="ml-4 text-left font-semibold text-strong">Password Reset</h1>
+        <h1 className="text-left text-2xl font-semibold tracking-tight text-ink">Password Reset</h1>
         {/* Tells password managers which account these passwords belong to. */}
         <input
           type="text"
@@ -112,7 +112,7 @@ export function ChangePasswordForm({ temporary = false }: ChangePasswordFormProp
             />
           </FormField>
         ))}
-        <p className="pt-2 pl-6 text-left text-xs text-label">
+        <p className="pt-2 text-left text-xs text-label">
           Use {NEW_PASSWORD_MIN_LENGTH} to 20 characters.
         </p>
         <FormActions className="md:w-full">

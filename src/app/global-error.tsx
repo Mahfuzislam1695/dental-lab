@@ -22,8 +22,8 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
           display: "grid",
           placeItems: "center",
           fontFamily: "system-ui, sans-serif",
-          background: "#ebf1f9",
-          color: "#2b3445",
+          background: "#eef2f1",
+          color: "#14282a",
         }}
       >
         <title>Something went wrong | DentalLab</title>
@@ -37,7 +37,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
               padding: "0.75rem 1.5rem",
               border: 0,
               borderRadius: "0.5rem",
-              background: "#0b74d7",
+              background: "#0e6b68",
               color: "#ffffff",
               fontWeight: 600,
               cursor: "pointer",

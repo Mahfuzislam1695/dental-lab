@@ -16,12 +16,12 @@ export function PlanChoice() {
 
   return (
     <fieldset className="mt-6">
-      <legend className="ml-3 text-sm font-bold tracking-wide text-gray-700">Plan*</legend>
+      <legend className="text-sm font-medium text-ink-soft">Plan*</legend>
       <div className="mt-2 grid gap-2">
         {plans.map((plan) => (
           <label
             key={plan.id}
-            className="flex cursor-pointer items-start gap-3 rounded-2xl border border-service-border bg-surface px-4 py-3 transition-colors hover:border-azure has-checked:border-azure has-checked:bg-file-row has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo-500"
+            className="flex cursor-pointer items-start gap-3 rounded-2xl border border-service-border bg-surface px-4 py-3 transition-colors hover:border-azure has-checked:border-azure has-checked:bg-file-row has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-solid-fg"
           >
             <input
               type="radio"

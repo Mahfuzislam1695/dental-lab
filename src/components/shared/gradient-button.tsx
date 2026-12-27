@@ -5,7 +5,7 @@ interface GradientButtonProps extends React.ComponentProps<"button"> {
   loading?: boolean;
 }
 
-/** The pill-shaped indigo call-to-action used on sign-in and settings forms. */
+/** The large call-to-action of the sign-in and settings forms. The name is historical. */
 export function GradientButton({
   loading = false,
   disabled,
@@ -20,7 +20,7 @@ export function GradientButton({
       disabled={disabled || loading}
       aria-busy={loading}
       className={cn(
-        "inline-flex min-w-28 items-center justify-center gap-2 rounded-full bg-linear-to-r from-indigo-500 to-blue-600 px-8 py-3 font-semibold tracking-wide text-[#f3f4f6] shadow-lg transition-all duration-500 ease-in hover:bg-linear-to-l hover:from-blue-500 hover:to-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-80",
+        "inline-flex min-w-32 items-center justify-center gap-2 rounded-lg bg-brand-solid px-6 py-3 font-semibold text-white shadow-paper-raised transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid-fg disabled:cursor-not-allowed disabled:opacity-70",
         className
       )}
       {...props}

@@ -32,17 +32,20 @@ export function RadioFilter<TValue extends string>({
   const name = useId();
 
   return (
-    <fieldset className={cn("flex flex-wrap items-center gap-4", className)}>
+    <fieldset className={cn("flex flex-wrap items-center gap-2", className)}>
       <legend className="sr-only">{legend}</legend>
       {options.map((option) => (
-        <label key={option.value} className="flex cursor-pointer items-center gap-1 text-left">
+        <label
+          key={option.value}
+          className="flex cursor-pointer items-center gap-1.5 rounded-full border border-rule bg-surface px-3 py-1 text-left text-sm text-ink-soft transition-colors hover:border-brand-solid-fg has-checked:border-brand-solid-fg has-checked:bg-pale-button has-checked:font-medium has-checked:text-brand-solid-fg has-focus-visible:outline-2 has-focus-visible:outline-ring"
+        >
           <input
             type="radio"
             name={name}
             value={option.value}
             checked={value === option.value}
             onChange={() => onChange(option.value)}
-            className="accent-azure"
+            className="sr-only"
           />
           {option.label}
         </label>

@@ -16,7 +16,7 @@ export function OrderStats({ orders, showCreated, today }: OrderStatsProps) {
   const count = (status: OrderStatus) => orders.filter((order) => order.status === status).length;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {showCreated ? (
         <StatCard title="Created Orders" value={orders.length} icon={CalendarDays} />
       ) : (

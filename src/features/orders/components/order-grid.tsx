@@ -33,7 +33,7 @@ export function OrderGrid({ orders, showPatient, today }: OrderGridProps) {
 
   return (
     <>
-      <ul className="grid gap-4 md:grid-cols-3 lg:grid-cols-5">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
         {visible.map((order) => (
           <OrderCard key={order._id} order={order} showPatient={showPatient} today={today} />
         ))}

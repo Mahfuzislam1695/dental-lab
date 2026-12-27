@@ -8,13 +8,16 @@ export function FooterLinkList({ group }: { group: NavLinkGroup }) {
 
   return (
     <nav aria-labelledby={headingId} className="space-y-4">
-      <h2 id={headingId} className="text-sm font-semibold tracking-wider uppercase">
+      <h2
+        id={headingId}
+        className="font-mono text-xs font-medium tracking-widest text-nav-muted uppercase"
+      >
         {group.title}
       </h2>
-      <ul className="space-y-4">
+      <ul className="space-y-3">
         {group.links.map((link) => (
           <li key={link.href}>
-            <LandingLink href={link.href} className="text-base leading-6 hover:underline">
+            <LandingLink href={link.href} className="text-sm hover:underline">
               {link.label}
             </LandingLink>
           </li>
