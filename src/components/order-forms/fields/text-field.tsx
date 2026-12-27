@@ -25,7 +25,7 @@ export function TextField<TValues extends FieldValues>({
 
   return (
     <div className={className}>
-      <label htmlFor={id} className="block text-sm text-black/60">
+      <label htmlFor={id} className="block text-sm text-strong/60">
         {label}
       </label>
       <UnderlineInput

@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { LottiePlayer } from "@/components/shared/lottie-player";
+import { ThemeMenu } from "@/components/shared/theme-menu";
 
 interface AuthShellProps {
   /** One line below the product name that says what the page is for. */
@@ -12,7 +13,8 @@ interface AuthShellProps {
 export function AuthShell({ subtitle, children }: AuthShellProps) {
   return (
     <div className="relative flex min-h-screen overflow-hidden">
-      <div className="flex min-w-0 flex-auto flex-col items-center bg-white sm:flex-row sm:justify-center">
+      <ThemeMenu className="absolute top-3 right-3 z-20 border border-rule" />
+      <div className="flex min-w-0 flex-auto flex-col items-center bg-surface sm:flex-row sm:justify-center">
         <div
           className="relative hidden h-full flex-auto items-center justify-center overflow-hidden bg-violet-900 bg-cover bg-no-repeat p-10 sm:w-1/2 md:flex xl:w-3/5"
           style={{ backgroundImage: "url(/assets/dentalLab.jpg)" }}
@@ -30,7 +32,7 @@ export function AuthShell({ subtitle, children }: AuthShellProps) {
           />
         </div>
 
-        <main className="w-full bg-white px-8 py-4 sm:w-auto sm:rounded-lg md:flex md:min-h-screen md:w-2/5 md:items-center md:justify-center md:rounded-none md:p-10">
+        <main className="w-full bg-surface px-8 py-4 sm:w-auto sm:rounded-lg md:flex md:min-h-screen md:w-2/5 md:items-center md:justify-center md:rounded-none md:p-10">
           <div className="w-full max-w-md">
             <div className="flex items-center justify-center">
               <Image

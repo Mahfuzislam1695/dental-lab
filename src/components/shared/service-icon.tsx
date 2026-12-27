@@ -11,6 +11,9 @@ const SERVICE_IMAGES: Record<string, string> = {
 
 const FALLBACK_IMAGE = "/assets/tooth.png";
 
+/** Pictures drawn in black lines, which are turned white on the dark theme. */
+const LINE_DRAWINGS: ReadonlySet<string> = new Set(["crown", "bridge"]);
+
 interface ServiceIconProps {
   /** Product key, e.g. `crown`. */
   service: string;
@@ -31,7 +34,7 @@ export function ServiceIcon({ service, className }: ServiceIconProps) {
         alt=""
         width={40}
         height={40}
-        className="h-10 w-auto"
+        className={cn("h-10 w-auto", LINE_DRAWINGS.has(service) && "dark:invert")}
       />
     </span>
   );

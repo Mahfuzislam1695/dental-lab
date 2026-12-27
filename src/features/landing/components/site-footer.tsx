@@ -1,5 +1,6 @@
 import { Mail } from "lucide-react";
 
+import { ThemeMenu } from "@/components/shared/theme-menu";
 import { siteConfig } from "@/config/site";
 
 import { FOOTER_LINK_GROUPS, SOCIAL_LINKS, SUPPORT_EMAIL } from "../content";
@@ -65,9 +66,12 @@ export function SiteFooter({ onLandingPage = true }: SiteFooterProps) {
               ))}
             </ul>
           )}
-          <p className="text-base leading-6 text-white md:order-1">
-            © {siteConfig.name}. All rights reserved.
-          </p>
+          <div className="flex flex-wrap items-center gap-4 md:order-1">
+            <p className="text-base leading-6 text-white">
+              © {siteConfig.name}. All rights reserved.
+            </p>
+            <ThemeMenu className="border border-white/60 bg-transparent text-white hover:bg-white/15 focus-visible:outline-white" />
+          </div>
         </div>
       </div>
     </footer>

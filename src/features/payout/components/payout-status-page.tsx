@@ -21,7 +21,7 @@ const columns = column.columns([
     cell: ({ getValue }) => (
       <Link
         href={`/order/${getValue()}`}
-        className="font-medium text-brand-solid underline-offset-2 hover:underline"
+        className="font-medium text-brand-solid-fg underline-offset-2 hover:underline"
       >
         #{getValue()}
       </Link>

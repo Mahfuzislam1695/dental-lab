@@ -6,7 +6,7 @@ interface InvoiceLinesTableProps {
   formatAmount: (cents: number) => string;
 }
 
-const cellClass = "border-b border-black/40 px-2 py-1.5 align-top";
+const cellClass = "border-b border-strong/40 px-2 py-1.5 align-top";
 const amountClass = `${cellClass} text-right whitespace-nowrap tabular-nums`;
 
 /** The billed products, one row each. */
@@ -14,7 +14,7 @@ export function InvoiceLinesTable({ lines, formatAmount }: InvoiceLinesTableProp
   return (
     <table className="w-full border-collapse text-left">
       <thead>
-        <tr className="border-b-2 border-black">
+        <tr className="border-b-2 border-strong">
           <th scope="col" className={`${cellClass} font-semibold`}>
             Product
           </th>

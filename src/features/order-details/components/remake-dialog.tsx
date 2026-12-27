@@ -84,7 +84,7 @@ export function RemakeDialog({ orderId, deadline, open, onOpenChange }: RemakeDi
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          <label htmlFor="remakeReason" className="mb-1 block text-sm text-black/60">
+          <label htmlFor="remakeReason" className="mb-1 block text-sm text-strong/60">
             What is wrong with the work?*
           </label>
           <Textarea rows={4} {...fieldA11y("remakeReason", reasonError)} {...register("reason")} />

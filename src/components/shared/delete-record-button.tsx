@@ -77,7 +77,7 @@ export function DeleteRecordButton({
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "inline-flex min-w-28 items-center justify-center gap-2 rounded-lg border border-destructive/50 bg-white px-4 py-3 font-semibold text-destructive transition-colors hover:border-destructive hover:bg-destructive/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destructive max-md:mt-4",
+          "inline-flex min-w-28 items-center justify-center gap-2 rounded-lg border border-destructive/50 bg-surface px-4 py-3 font-semibold text-destructive transition-colors hover:border-destructive hover:bg-destructive/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destructive max-md:mt-4",
           className
         )}
       >

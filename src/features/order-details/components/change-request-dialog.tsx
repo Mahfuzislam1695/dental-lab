@@ -122,14 +122,14 @@ export function ChangeRequestDialog({ order, open, onOpenChange }: ChangeRequest
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4 text-left">
           <div>
-            <label htmlFor="requestComments" className="mb-1 block text-sm text-black/60">
+            <label htmlFor="requestComments" className="mb-1 block text-sm text-strong/60">
               Comments for the lab
             </label>
             <Textarea rows={3} id="requestComments" {...register("prescriptionComments")} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="requestDueDate" className="mb-1 block text-sm text-black/60">
+              <label htmlFor="requestDueDate" className="mb-1 block text-sm text-strong/60">
                 Due date*
               </label>
               <UnderlineInput
@@ -151,7 +151,7 @@ export function ChangeRequestDialog({ order, open, onOpenChange }: ChangeRequest
               )}
             </div>
             <div>
-              <label htmlFor="requestShipping" className="mb-1 block text-sm text-black/60">
+              <label htmlFor="requestShipping" className="mb-1 block text-sm text-strong/60">
                 Shipping method*
               </label>
               <UnderlineSelect id="requestShipping" {...register("shippingMethod")}>
@@ -164,7 +164,7 @@ export function ChangeRequestDialog({ order, open, onOpenChange }: ChangeRequest
             </div>
           </div>
           <div>
-            <p className="mb-1 text-sm text-black/60">Files</p>
+            <p className="mb-1 text-sm text-strong/60">Files</p>
             {files.length === 0 ? (
               <p className="text-sm text-detail-label">No files attached.</p>
             ) : (

@@ -75,7 +75,7 @@ export function ReassignDialog({ order, open, onOpenChange }: ReassignDialogProp
           </DialogDescription>
         </DialogHeader>
         <div className="text-left">
-          <label htmlFor="reassignLab" className="mb-1 block text-sm text-black/60">
+          <label htmlFor="reassignLab" className="mb-1 block text-sm text-strong/60">
             New service lab*
           </label>
           <UnderlineSelect

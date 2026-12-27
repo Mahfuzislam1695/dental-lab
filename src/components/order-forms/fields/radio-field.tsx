@@ -29,7 +29,7 @@ export function RadioField<TValues extends FieldValues>({
 
   return (
     <fieldset className={className}>
-      <legend className="text-black/60">{legend}</legend>
+      <legend className="text-strong/60">{legend}</legend>
       <div className={cn("flex", row ? "flex-wrap gap-x-4" : "flex-col")}>
         {options.map((option) => (
           <label key={option.value} className="flex cursor-pointer items-center gap-2 py-2">

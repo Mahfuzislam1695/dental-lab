@@ -43,7 +43,7 @@ export function LegalDocument({ title, sections }: LegalDocumentProps) {
             {company.privacyEmail ? (
               <>
                 Write to{" "}
-                <a href={`mailto:${company.privacyEmail}`} className="text-[#6f42c1] underline">
+                <a href={`mailto:${company.privacyEmail}`} className="text-plum-fg underline">
                   {company.privacyEmail}
                 </a>{" "}
                 or use the{" "}
@@ -51,7 +51,7 @@ export function LegalDocument({ title, sections }: LegalDocumentProps) {
             ) : (
               "Questions reach us through the "
             )}
-            <Link href="/contact" className="text-[#6f42c1] underline">
+            <Link href="/contact" className="text-plum-fg underline">
               contact page
             </Link>
             .

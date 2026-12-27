@@ -43,7 +43,7 @@ export function SupportInboxPage() {
                       {message.name} ·{" "}
                       <a
                         href={`mailto:${message.emailAddress}?subject=${encodeURIComponent(`Re: ${message.subject}`)}`}
-                        className="text-brand-solid underline-offset-2 hover:underline"
+                        className="text-brand-solid-fg underline-offset-2 hover:underline"
                       >
                         {message.emailAddress}
                       </a>{" "}

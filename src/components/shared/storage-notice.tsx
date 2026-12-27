@@ -42,14 +42,14 @@ export function StorageNotice() {
   return (
     <aside
       aria-label="Cookies and browser storage"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-2xl flex-wrap items-center gap-3 rounded-xl border border-rule bg-white px-4 py-3 text-sm text-ink shadow-lg print:hidden"
+      className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-2xl flex-wrap items-center gap-3 rounded-xl border border-rule bg-surface px-4 py-3 text-sm text-ink shadow-lg print:hidden"
     >
       <p className="min-w-0 flex-1 basis-64">
         This site stores only what it needs to work in your browser, such as your sign-in. It uses
         no advertising or tracking cookies.{" "}
         <Link
           href="/privacy"
-          className="font-medium text-brand-solid underline-offset-2 hover:underline"
+          className="font-medium text-brand-solid-fg underline-offset-2 hover:underline"
         >
           Privacy policy
         </Link>

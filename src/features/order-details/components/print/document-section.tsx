@@ -7,7 +7,7 @@ interface DocumentSectionProps {
 export function DocumentSection({ title, children }: DocumentSectionProps) {
   return (
     <section>
-      <h2 className="mb-1.5 border-b border-black/40 pb-1 text-xs font-bold tracking-wide uppercase break-after-avoid">
+      <h2 className="mb-1.5 border-b border-strong/40 pb-1 text-xs font-bold tracking-wide uppercase break-after-avoid">
         {title}
       </h2>
       {children}

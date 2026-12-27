@@ -37,7 +37,7 @@ export function UnsubscribeForm() {
 
   if (unsubscribe.isSuccess) {
     return (
-      <p role="status" className="rounded-lg bg-[#f3f4f6] p-6 text-gray-900">
+      <p role="status" className="rounded-lg bg-muted p-6 text-gray-900">
         <span className="font-semibold">{unsubscribe.variables.emailAddress}</span> no longer
         receives the newsletter.
       </p>
@@ -63,14 +63,14 @@ export function UnsubscribeForm() {
           autoComplete="email"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? ERROR_ID : undefined}
-          className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-base outline-none focus:border-[#6f42c1] aria-invalid:border-destructive"
+          className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-base outline-none focus:border-plum aria-invalid:border-destructive"
           {...register("emailAddress")}
         />
         <button
           type="submit"
           disabled={unsubscribe.isPending}
           aria-busy={unsubscribe.isPending}
-          className="rounded-lg bg-[#6f42c1] px-6 py-2.5 font-medium text-white hover:bg-[#5a32a3] disabled:cursor-not-allowed disabled:opacity-70"
+          className="rounded-lg bg-plum px-6 py-2.5 font-medium text-white hover:bg-plum-hover disabled:cursor-not-allowed disabled:opacity-70"
         >
           Unsubscribe
         </button>

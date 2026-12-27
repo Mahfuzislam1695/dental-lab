@@ -7,7 +7,7 @@ import { SECTION_IDS, SIGN_UP_HREF } from "../content";
 
 export function HeroSection() {
   return (
-    <section aria-labelledby="hero-heading" className="bg-[#6f42c1] text-white">
+    <section aria-labelledby="hero-heading" className="bg-plum text-white">
       <div className="container mx-auto mt-12 flex items-center justify-between gap-8 px-6 py-20 max-md:flex-col max-md:items-start">
         <div className="max-w-xl">
           <h1 id="hero-heading" className="mb-6 text-5xl leading-tight font-bold max-sm:text-4xl">
@@ -27,7 +27,7 @@ export function HeroSection() {
             </Link>
             <a
               href={`#${SECTION_IDS.howItWorks}`}
-              className="rounded-lg border border-white px-4 py-2 font-medium hover:bg-white hover:text-[#6f42c1]"
+              className="rounded-lg border border-white px-4 py-2 font-medium hover:bg-surface hover:text-plum-fg"
             >
               See how it works
             </a>

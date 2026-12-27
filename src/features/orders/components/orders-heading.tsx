@@ -46,7 +46,7 @@ export function OrdersHeading({
                   })
               : onExport
           }
-          className="flex items-center gap-1 rounded-lg border border-add-order px-3 py-1 text-add-order transition-colors hover:bg-pale-button focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center gap-1 rounded-lg border border-add-order px-3 py-1 text-add-order dark:border-brand-fg dark:text-brand-fg transition-colors hover:bg-pale-button focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
         >
           {exportLocked ? (
             <Lock aria-hidden className="size-4" />

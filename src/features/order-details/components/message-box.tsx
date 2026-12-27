@@ -60,7 +60,7 @@ export function MessageBox({ orderId }: { orderId: number }) {
       <div className="flex items-center justify-between">
         <label
           title="Upload File"
-          className="ml-2 flex size-10 cursor-pointer items-center justify-center rounded-full text-azure-icon transition-colors hover:bg-black/5 has-focus-visible:outline-2 has-focus-visible:outline-ring has-disabled:cursor-not-allowed has-disabled:opacity-50"
+          className="ml-2 flex size-10 cursor-pointer items-center justify-center rounded-full text-azure-icon transition-colors hover:bg-strong/5 has-focus-visible:outline-2 has-focus-visible:outline-ring has-disabled:cursor-not-allowed has-disabled:opacity-50"
         >
           <CloudUpload aria-hidden className="size-6" />
           <span className="sr-only">Upload File</span>

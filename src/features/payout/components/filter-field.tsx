@@ -19,7 +19,7 @@ export function FilterField({ label, htmlFor, error, className, children }: Filt
     <div className={cn("relative", className)}>
       <label
         htmlFor={htmlFor}
-        className="absolute -top-2 left-2 z-10 bg-white px-1 text-xs leading-4 text-muted-foreground"
+        className="absolute -top-2 left-2 z-10 bg-surface px-1 text-xs leading-4 text-muted-foreground"
       >
         {label}
       </label>

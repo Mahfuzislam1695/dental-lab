@@ -53,7 +53,7 @@ export function PaymentMethodCard({ overview }: { overview: BillingOverview }) {
     <BillingSection title="Payment method" card>
       {paymentMethod ? (
         <p className="flex items-center gap-3 text-sm text-ink">
-          <CreditCard aria-hidden className="size-6 shrink-0 text-brand-solid" />
+          <CreditCard aria-hidden className="size-6 shrink-0 text-brand-solid-fg" />
           <span>
             <span className="font-semibold">
               {paymentMethod.brand} <span aria-hidden>••••</span>

@@ -50,7 +50,7 @@ export function ForgotPasswordForm() {
           <button
             type="button"
             onClick={() => requestReset.reset()}
-            className="font-medium text-brand-solid underline-offset-2 hover:underline"
+            className="font-medium text-brand-solid-fg underline-offset-2 hover:underline"
           >
             Use another address
           </button>

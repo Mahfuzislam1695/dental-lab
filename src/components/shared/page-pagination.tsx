@@ -22,7 +22,7 @@ function getPageItems(page: number, pageCount: number): (number | "gap")[] {
 }
 
 const itemClass =
-  "inline-flex size-8 items-center justify-center rounded-full text-sm transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent";
+  "inline-flex size-8 items-center justify-center rounded-full text-sm transition-colors hover:bg-strong/5 focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent";
 
 /** Numbered pager for card grids. */
 export function PagePagination({ page, pageCount, onPageChange }: PagePaginationProps) {
@@ -50,7 +50,7 @@ export function PagePagination({ page, pageCount, onPageChange }: PagePagination
             aria-label={`Go to page ${item}`}
             aria-current={item === page ? "page" : undefined}
             onClick={() => onPageChange(item)}
-            className={cn(itemClass, item === page && "bg-black/10")}
+            className={cn(itemClass, item === page && "bg-strong/10")}
           >
             {item}
           </button>

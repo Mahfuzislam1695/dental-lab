@@ -134,6 +134,7 @@ The diagram shows the normal path. Platform staff can also correct a status by h
 - Landing page with pricing and newsletter sign-up
 - Terms of service, privacy policy, contact form and newsletter unsubscribe
 - One-time notice about what the site stores in the browser
+- Light and dark theme on every page, following the device or chosen by the user
 
 ### 4. Services and prices
 
@@ -318,8 +319,8 @@ Results of the checks run on 27 December 2026:
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | Type check (TypeScript, strict)            | No errors                                                                                        |
 | Lint (ESLint)                              | No findings                                                                                      |
-| Tests (Vitest)                             | 672 passed in 26 files, none failed                                                              |
-| Browser tests (Playwright, Chromium)       | 17 passed, none failed                                                                           |
+| Tests (Vitest)                             | 678 passed in 27 files, none failed                                                              |
+| Browser tests (Playwright, Chromium)       | 27 passed, none failed                                                                           |
 | Production build                           | Passed                                                                                           |
 | Lighthouse on `/home` and `/login`, mobile | 100 for accessibility, best practices and SEO (measured on 25 December 2026, not repeated since) |
 
@@ -366,7 +367,8 @@ Open <http://localhost:3000/home>. The demo accounts for every role and the test
 | Server, database, hosting  | Not built   | Specified                                                                                                |
 | Privacy policy and terms   | Draft       | Template texts with a "draft" notice until a lawyer has reviewed them (`src/config/legal.ts`)            |
 | Remakes                    | Done        | Free remake by the same lab within the remake period; the rule is a default the owner should confirm     |
-| Translations and dark mode | Not built   | Need a choice of languages and a design pass on the colours                                              |
+| Dark theme                 | Done        | Follows the device or the user's choice; printed pages stay light                                        |
+| Translations               | Not built   | Need a choice of languages                                                                               |
 | Paging on the server       | Not built   | Lists are paged in the browser; comes with the backend                                                   |
 | Sign-in for dentists       | Not built   | Needs a decision on the roles                                                                            |
 

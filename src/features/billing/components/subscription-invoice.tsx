@@ -33,7 +33,7 @@ function InvoiceDocument({ invoice, billedTo, backHref }: InvoiceDocumentProps) 
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1 font-medium text-brand-solid hover:underline"
+          className="inline-flex items-center gap-1 font-medium text-brand-solid-fg hover:underline"
         >
           <ArrowLeft aria-hidden className="size-4" />
           Back
@@ -43,8 +43,8 @@ function InvoiceDocument({ invoice, billedTo, backHref }: InvoiceDocumentProps) 
           Print / Save as PDF
         </SolidButton>
       </div>
-      <article className="mx-auto mt-4 flex max-w-[210mm] flex-col gap-6 rounded-lg border border-card-line p-8 text-left text-sm text-black max-md:p-4 print:mt-0 print:max-w-none print:rounded-none print:border-0 print:p-0">
-        <header className="flex items-start justify-between gap-4 border-b-2 border-black pb-3">
+      <article className="mx-auto mt-4 flex max-w-[210mm] flex-col gap-6 rounded-lg border border-card-line p-8 text-left text-sm text-strong max-md:p-4 print:mt-0 print:max-w-none print:rounded-none print:border-0 print:p-0">
+        <header className="flex items-start justify-between gap-4 border-b-2 border-strong pb-3">
           <div>
             <p className="text-lg font-bold">{siteConfig.name}</p>
             {siteConfig.supportEmail && <p>{siteConfig.supportEmail}</p>}
@@ -64,7 +64,7 @@ function InvoiceDocument({ invoice, billedTo, backHref }: InvoiceDocumentProps) 
         </dl>
         <table className="w-full border-collapse">
           <thead>
-            <tr className="border-b border-black text-left">
+            <tr className="border-b border-strong text-left">
               <th scope="col" className="py-1.5 font-semibold">
                 Description
               </th>

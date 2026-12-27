@@ -144,7 +144,19 @@ The first run on a new machine needs the browser once: `yarn playwright install 
 - **Plan gating.** Analytics, CSV export and the 3D viewer are hidden by plan in the UI only. The
   backend has to enforce the same capabilities (docs/BACKEND.md, section 18).
 
+## Themes
+
+The app has a light and a dark theme. By default it follows the device; the menu in the top bar
+(and on the sign-in pages and in the footer of the public pages) switches between System, Light
+and Dark, and the choice is kept in `localStorage` under `dental-lab:theme`. A script in `<head>`
+(`src/lib/theme.ts`) sets `data-theme` on `<html>` before the first paint, so pages never flash
+in the wrong theme. Printed pages are always light.
+
+All colours are tokens in `src/app/globals.css`; the dark theme only gives them other values.
+When adding UI, use the tokens (`bg-surface`, `text-ink`, `text-brand-fg`, `border-rule`, ...)
+instead of `bg-white`, `text-black` or hex values, and both themes work without further changes.
+
 ## Not included yet
 
-Translations and dark mode. Lists are filtered, sorted and paged in the browser; paging on the
+Translations. Lists are filtered, sorted and paged in the browser; paging on the
 server comes with the backend.

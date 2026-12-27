@@ -6,7 +6,10 @@ import { cn } from "@/lib/utils";
 export function AuthLink({ className, ...props }: React.ComponentProps<typeof Link>) {
   return (
     <Link
-      className={cn("font-medium text-brand-solid underline-offset-2 hover:underline", className)}
+      className={cn(
+        "font-medium text-brand-solid-fg underline-offset-2 hover:underline",
+        className
+      )}
       {...props}
     />
   );

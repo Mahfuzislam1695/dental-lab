@@ -51,7 +51,7 @@ export function WorkTicket({ order }: { order: Order }) {
     <>
       <DocumentHeader title="Work ticket" orderId={order.orderId}>
         {isRush && (
-          <p className="border-2 border-black px-3 py-0.5 text-base font-extrabold tracking-widest">
+          <p className="border-2 border-strong px-3 py-0.5 text-base font-extrabold tracking-widest">
             {PRIORITY_LABELS.rush}
           </p>
         )}

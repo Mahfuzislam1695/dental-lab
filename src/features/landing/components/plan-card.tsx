@@ -8,7 +8,7 @@ import { SIGN_UP_HREF } from "../content";
 
 export function PlanCard({ plan }: { plan: Plan }) {
   return (
-    <li className="flex flex-col rounded-lg bg-[#f3f4f6] p-6">
+    <li className="flex flex-col rounded-lg bg-muted p-6">
       <h3 className="text-lg font-semibold">{plan.name}</h3>
       <p className="mt-2 text-sm text-gray-600">{plan.description}</p>
       <p className="mt-4 text-gray-800">
@@ -31,7 +31,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
       </ul>
       <Link
         href={`${SIGN_UP_HREF}?plan=${plan.id}`}
-        className="mt-6 rounded-lg bg-[#6f42c1] px-4 py-2 text-center font-medium text-white hover:bg-[#5a32a3]"
+        className="mt-6 rounded-lg bg-plum px-4 py-2 text-center font-medium text-white hover:bg-plum-hover"
       >
         Get started<span className="sr-only"> with the {plan.name} plan</span>
       </Link>

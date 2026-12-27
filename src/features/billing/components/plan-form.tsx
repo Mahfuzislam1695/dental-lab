@@ -54,7 +54,7 @@ export function PlanForm({ plan, currency }: { plan: Plan; currency: string }) {
       onSubmit={handleSubmit(onSubmit)}
       noValidate
       aria-label={`${plan.name} plan`}
-      className="flex flex-col rounded-xl border border-rule bg-white pr-6 pb-6"
+      className="flex flex-col rounded-xl border border-rule bg-surface pr-6 pb-6"
     >
       <FormField label="Name*" htmlFor={id("name")} error={errors.name?.message}>
         <UnderlineInput {...fieldA11y(id("name"), errors.name?.message)} {...register("name")} />

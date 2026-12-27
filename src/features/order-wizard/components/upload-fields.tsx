@@ -60,7 +60,7 @@ export function UploadFields() {
         />
 
         <div className="mt-4">
-          <label htmlFor="prescriptionComments" className="mb-1 block text-sm text-black/60">
+          <label htmlFor="prescriptionComments" className="mb-1 block text-sm text-strong/60">
             Others/Comments/Notes
           </label>
           <Textarea
@@ -80,7 +80,7 @@ export function UploadFields() {
         </div>
 
         <div className="mt-4">
-          <label htmlFor="labSpecificationId" className="mb-1 block text-sm text-black/60">
+          <label htmlFor="labSpecificationId" className="mb-1 block text-sm text-strong/60">
             Lab Specification
           </label>
           <NativeSelect
@@ -132,7 +132,7 @@ export function UploadFields() {
                   type="button"
                   aria-label={`Remove ${file.name}`}
                   onClick={() => removeFile(file.id)}
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full text-black/55 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-ring"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full text-strong/55 transition-colors hover:bg-strong/5 focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   <Trash2 className="size-4" />
                 </button>

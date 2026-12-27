@@ -50,7 +50,7 @@ export function DemoAccounts({ onPick }: DemoAccountsProps) {
             <button
               type="button"
               onClick={() => onPick({ emailAddress, password: DEFAULT_PASSWORD })}
-              className="rounded-full border border-service-border bg-white px-3 py-1 text-xs font-medium text-ink transition-colors hover:border-azure hover:text-brand-solid"
+              className="rounded-full border border-service-border bg-surface px-3 py-1 text-xs font-medium text-ink transition-colors hover:border-azure hover:text-brand-solid-fg"
             >
               {label}
             </button>

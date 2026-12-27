@@ -11,7 +11,7 @@ import { FilePreviewDialog } from "./file-preview-dialog";
 import { canPreview, useFileActions } from "./use-file-actions";
 
 const actionClass =
-  "flex size-8 shrink-0 items-center justify-center rounded-full text-azure-icon transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
+  "flex size-8 shrink-0 items-center justify-center rounded-full text-azure-icon transition-colors hover:bg-strong/5 focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Name of an attached file, with buttons to view (pictures and scans) and download it. */
 export function FileRow({ file, className }: { file: OrderFile; className?: string }) {
@@ -35,7 +35,7 @@ export function FileRow({ file, className }: { file: OrderFile; className?: stri
           <span
             className={cn(
               "ml-2 rounded-2xl px-2 py-0.5 text-xs",
-              file.scan === "rejected" ? "bg-inactive-bg text-inactive" : "bg-white text-label"
+              file.scan === "rejected" ? "bg-inactive-bg text-inactive" : "bg-surface text-label"
             )}
           >
             {file.scan === "rejected" ? "Rejected by the malware scan" : "Malware scan running"}

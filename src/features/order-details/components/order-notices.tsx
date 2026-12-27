@@ -13,7 +13,7 @@ import { getAutoCompleteAt } from "../status/order-status";
 
 const noticeClass = "mb-4 rounded-lg border px-4 py-3 text-left text-sm";
 
-const orderLinkClass = "font-semibold text-brand-solid underline-offset-2 hover:underline";
+const orderLinkClass = "font-semibold text-brand-solid-fg underline-offset-2 hover:underline";
 
 /** Says that an order is a remake, or that a remake was made of it. */
 function RemakeNotice({ order }: { order: Order }) {

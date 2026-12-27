@@ -70,7 +70,7 @@ export function CancelOrderButton({ orderId }: { orderId: number }) {
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(confirmCancel)} noValidate>
-          <label htmlFor="cancelReason" className="mb-1 block text-sm text-black/60">
+          <label htmlFor="cancelReason" className="mb-1 block text-sm text-strong/60">
             Reason*
           </label>
           <Textarea rows={3} {...fieldA11y("cancelReason", reasonError)} {...register("reason")} />

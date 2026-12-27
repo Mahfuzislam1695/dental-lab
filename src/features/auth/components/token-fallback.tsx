@@ -4,7 +4,7 @@ import { Spinner } from "@/components/ui/spinner";
 export function TokenFallback() {
   return (
     <div className="mt-8 flex justify-center">
-      <Spinner aria-label="Loading" className="size-6 text-brand-solid" />
+      <Spinner aria-label="Loading" className="size-6 text-brand-solid-fg" />
     </div>
   );
 }

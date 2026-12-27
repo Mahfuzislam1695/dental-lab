@@ -21,7 +21,7 @@ export function PlanChoice() {
         {plans.map((plan) => (
           <label
             key={plan.id}
-            className="flex cursor-pointer items-start gap-3 rounded-2xl border border-service-border bg-white px-4 py-3 transition-colors hover:border-azure has-checked:border-azure has-checked:bg-file-row has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo-500"
+            className="flex cursor-pointer items-start gap-3 rounded-2xl border border-service-border bg-surface px-4 py-3 transition-colors hover:border-azure has-checked:border-azure has-checked:bg-file-row has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo-500"
           >
             <input
               type="radio"
@@ -32,7 +32,7 @@ export function PlanChoice() {
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-2">
                 <span className="font-semibold text-ink">{plan.name}</span>
-                <span className="text-sm font-semibold text-brand-solid">
+                <span className="text-sm font-semibold text-brand-solid-fg">
                   {plan.monthlyPrice === 0 ? "Free" : `${formatMoney(plan.monthlyPrice)} / month`}
                 </span>
               </span>

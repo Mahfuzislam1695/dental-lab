@@ -124,7 +124,7 @@ export function TwoStepSection() {
               </output>
               <a
                 href={setup.data.uri}
-                className="mt-2 inline-block font-medium text-brand-solid underline-offset-2 hover:underline"
+                className="mt-2 inline-block font-medium text-brand-solid-fg underline-offset-2 hover:underline"
               >
                 Or open the authenticator app on this device
               </a>

@@ -2,13 +2,32 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Dark styles apply on screens only: whatever is printed is printed on white paper. */
+@custom-variant dark {
+  @media screen {
+    &:where([data-theme="dark"], [data-theme="dark"] *) {
+      @slot;
+    }
+  }
+}
 
 /* Design tokens carried over from the previous DentalLab UI. */
 @theme {
   --color-app: #ebf1f9;
   --color-brand: #0b79e0;
   --color-brand-solid: #0b74d7;
+  /* The brand colours as text, borders and outlines. Fills keep white text in both themes,
+     so in the dark theme only these get lighter. */
+  --color-brand-fg: #0b79e0;
+  --color-brand-solid-fg: #0b74d7;
+  --color-sidebar: #0b79e0;
+  /* Page surfaces and the strongest text: white and black in the light theme. */
+  --color-surface: #ffffff;
+  --color-strong: #000000;
+  /* The purple of the public pages. */
+  --color-plum: #6f42c1;
+  --color-plum-hover: #5a32a3;
+  --color-plum-fg: #6f42c1;
   --color-azure: #33b0ef;
   --color-azure-hover: #28a3e0;
   --color-azure-line: #33afee;
@@ -119,6 +138,94 @@
   --input: #c4c4c4;
   --ring: #33b0ef;
   --radius: 0.5rem;
+  color-scheme: light;
+}
+
+/*
+ * The dark theme. `data-theme` is set on <html> before the first paint (src/lib/theme.ts).
+ * Only values change here; components keep their classes. Colours used as fills under white
+ * text (status badges, solid buttons) stay as they are.
+ */
+@media screen {
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    --background: #131c2e;
+    --foreground: #e6ebf5;
+    --card: #131c2e;
+    --card-foreground: #e6ebf5;
+    --popover: #1a2438;
+    --popover-foreground: #e6ebf5;
+    --primary: #5aa9f5;
+    --primary-foreground: #0b1220;
+    --secondary: #17304d;
+    --secondary-foreground: #8cc8ff;
+    --muted: #1c2740;
+    --muted-foreground: #9aa6bd;
+    --accent: #1e2c47;
+    --accent-foreground: #e6ebf5;
+    --destructive: #f4728a;
+    --border: #26334d;
+    --input: #4b5b7a;
+    --ring: #33b0ef;
+
+    --color-app: #0b1220;
+    --color-surface: #131c2e;
+    --color-strong: #f1f5fa;
+    --color-sidebar: #0f2747;
+    --color-brand-fg: #6cb6ff;
+    --color-brand-solid-fg: #6cb6ff;
+    --color-plum-fg: #b79cf0;
+    --color-user-chip: #1d4f8f;
+    --color-rule: #24344f;
+    --color-ink: #dfe6f3;
+    --color-ink-soft: #c9d1e0;
+    --color-label: #94a0b8;
+    --color-detail-label: #8d99b0;
+    --color-hint: #7a869e;
+    --color-heading-teal: #5cc0ee;
+    --color-warn-text: #ff9b8a;
+    --color-action: #4ccf68;
+    --color-action-hover: #7aa5ff;
+
+    --color-toggle: #4a8fb8;
+    --color-panel-closed: #1b3350;
+    --color-pale-button: #17304d;
+    --color-file-row: #172a42;
+    --color-service-border: #2a3d5c;
+    --color-service: #162136;
+    --color-pontic-border: #2a3d5c;
+    --color-pontic: #172338;
+    --color-tooth: #1a2740;
+    --color-tooth-border: #2f4466;
+    --color-tile: #162136;
+    --color-tile-border: #2c3a54;
+    --color-card-line: #2a3650;
+    --color-grid-line: #2a3650;
+    --color-payout: #12301f;
+
+    --color-rush: #ff8a7a;
+    --color-rush-bg: #3b1a18;
+    --color-active: #5fd37f;
+    --color-active-bg: #123222;
+    --color-inactive: #ff7b7b;
+    --color-inactive-bg: #3a1a1e;
+
+    /* The neutral scale turned around, for the public pages that use it directly. */
+    --color-gray-50: #0f1726;
+    --color-gray-100: #1a2538;
+    --color-gray-200: #26334d;
+    --color-gray-300: #3a4a68;
+    --color-gray-400: #6b7a99;
+    --color-gray-500: #9aa6bd;
+    --color-gray-600: #b4bfd3;
+    --color-gray-700: #cdd5e4;
+    --color-gray-800: #e1e7f1;
+    --color-gray-900: #f1f5fa;
+
+    --shadow-order-card: 1px 1px 6px rgb(0 0 0 / 0.6);
+    --shadow-nav: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 5px rgb(0 0 0 / 0.2);
+  }
 }
 
 @layer base {

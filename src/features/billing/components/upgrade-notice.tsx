@@ -38,7 +38,7 @@ export function UpgradeNotice({ capability, compact = false }: UpgradeNoticeProp
         compact ? "gap-2 p-4" : "gap-3 px-6 py-12"
       )}
     >
-      <Lock aria-hidden className={cn("text-brand-solid", compact ? "size-6" : "size-10")} />
+      <Lock aria-hidden className={cn("text-brand-solid-fg", compact ? "size-6" : "size-10")} />
       <p className={cn("font-semibold text-ink", !compact && "text-lg")}>
         {CAPABILITY_LABELS[capability]} is not part of your plan
       </p>

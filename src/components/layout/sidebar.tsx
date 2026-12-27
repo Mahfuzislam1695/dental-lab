@@ -44,7 +44,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     >
       <nav
         aria-label="Main"
-        className="grid h-full grid-cols-1 grid-rows-[auto_1fr_auto] gap-4 rounded-lg bg-brand"
+        className="grid h-full grid-cols-1 grid-rows-[auto_1fr_auto] gap-4 rounded-lg bg-sidebar"
       >
         {collapsed ? (
           <button

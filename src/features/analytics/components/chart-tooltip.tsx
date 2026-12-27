@@ -12,7 +12,7 @@ interface ChartTooltipProps {
 /** Tooltip body of a chart: the category, then the value keyed with the mark's colour. */
 export function ChartTooltip({ title, value, seriesName, color }: ChartTooltipProps) {
   return (
-    <div className="rounded-lg border border-rule bg-white px-3 py-2 text-xs shadow-paper">
+    <div className="rounded-lg border border-rule bg-surface px-3 py-2 text-xs shadow-paper">
       <p className="mb-1 text-muted-foreground">{title}</p>
       <p className="flex items-center gap-2">
         <span

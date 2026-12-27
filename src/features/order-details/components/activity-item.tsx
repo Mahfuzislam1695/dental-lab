@@ -44,7 +44,7 @@ export function ActivityItem({ event }: { event: OrderEvent }) {
     <li className="relative pb-4 pl-5 last:pb-0">
       <span
         aria-hidden
-        className="absolute top-1.5 -left-[5.5px] size-2.5 rounded-full border-2 border-white bg-azure"
+        className="absolute top-1.5 -left-[5.5px] size-2.5 rounded-full border-2 border-surface bg-azure"
       />
       <p className="font-medium wrap-anywhere text-ink-soft">{summary}</p>
       {note && <p className="wrap-anywhere text-ink-soft">{note}</p>}

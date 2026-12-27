@@ -10,7 +10,7 @@ import { useSendContactMessageMutation } from "../queries";
 import { contactSchema, type ContactInput } from "../schemas";
 
 const inputClass =
-  "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-base outline-none focus:border-[#6f42c1] aria-invalid:border-destructive";
+  "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-base outline-none focus:border-plum aria-invalid:border-destructive";
 
 interface FieldProps {
   id: string;
@@ -57,13 +57,13 @@ export function ContactForm() {
 
   if (send.isSuccess) {
     return (
-      <div role="status" className="rounded-lg bg-[#f3f4f6] p-6">
+      <div role="status" className="rounded-lg bg-muted p-6">
         <p className="text-lg font-semibold text-gray-900">Thank you, your message was sent.</p>
         <p className="mt-2 text-gray-700">We answer by email as soon as we can.</p>
         <button
           type="button"
           onClick={() => send.reset()}
-          className="mt-4 font-medium text-[#6f42c1] underline-offset-2 hover:underline"
+          className="mt-4 font-medium text-plum-fg underline-offset-2 hover:underline"
         >
           Send another message
         </button>
@@ -115,7 +115,7 @@ export function ContactForm() {
           type="submit"
           disabled={send.isPending}
           aria-busy={send.isPending}
-          className="rounded-lg bg-[#6f42c1] px-6 py-2.5 font-medium text-white hover:bg-[#5a32a3] disabled:cursor-not-allowed disabled:opacity-70"
+          className="rounded-lg bg-plum px-6 py-2.5 font-medium text-white hover:bg-plum-hover disabled:cursor-not-allowed disabled:opacity-70"
         >
           Send message
         </button>

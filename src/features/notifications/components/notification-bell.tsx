@@ -47,7 +47,7 @@ export function NotificationBell() {
         aria-label={
           unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications, none unread"
         }
-        className="relative flex size-9 items-center justify-center rounded-lg bg-white text-brand transition-colors hover:bg-pale-button focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid"
+        className="relative flex size-9 items-center justify-center rounded-lg bg-surface text-brand-fg transition-colors hover:bg-pale-button focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid-fg"
       >
         <Bell className="size-5" />
         {unreadCount > 0 && (
@@ -67,7 +67,7 @@ export function NotificationBell() {
               type="button"
               onClick={markAll}
               disabled={markAllRead.isPending}
-              className="rounded text-[13px] font-medium text-brand-solid hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid disabled:opacity-70"
+              className="rounded text-[13px] font-medium text-brand-solid-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid-fg disabled:opacity-70"
             >
               Mark all as read
             </button>

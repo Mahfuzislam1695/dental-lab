@@ -9,7 +9,7 @@ interface ProfileSectionProps {
 export function ProfileSection({ title, description, children }: ProfileSectionProps) {
   return (
     <section className="mt-10 border-t border-rule pt-6 pl-4 text-left md:w-3/4">
-      <h2 className="font-semibold text-black">{title}</h2>
+      <h2 className="font-semibold text-strong">{title}</h2>
       <p className="mt-1 text-sm text-label">{description}</p>
       <div className="mt-4">{children}</div>
     </section>

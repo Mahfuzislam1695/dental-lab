@@ -21,11 +21,13 @@ export function PlanCard({ plan, current, currency, onSwitch }: PlanCardProps) {
     <article
       className={cn(
         "flex w-full flex-col rounded-xl border p-4 text-left",
-        current ? "border-brand-solid bg-tile" : "border-rule bg-white"
+        current ? "border-brand-solid-fg bg-tile" : "border-rule bg-surface"
       )}
     >
       <h3 className="text-lg font-bold text-ink">{plan.name}</h3>
-      <p className="mt-1 text-xl font-bold text-brand-solid">{formatPlanPrice(plan, currency)}</p>
+      <p className="mt-1 text-xl font-bold text-brand-solid-fg">
+        {formatPlanPrice(plan, currency)}
+      </p>
       <p className="mt-1 text-sm text-label">{plan.description}</p>
       <ul className="my-4 grid gap-2 text-sm text-ink">
         {plan.features.map((feature) => (

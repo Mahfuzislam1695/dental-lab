@@ -16,7 +16,7 @@ export function CurrentPlanCard({ overview, currency }: CurrentPlanCardProps) {
 
   return (
     <BillingSection title="Current plan" card>
-      <p className="flex flex-wrap items-center gap-2 text-2xl font-bold text-brand-solid">
+      <p className="flex flex-wrap items-center gap-2 text-2xl font-bold text-brand-solid-fg">
         {plan.name}
         <span
           className={

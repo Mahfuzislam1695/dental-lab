@@ -21,7 +21,7 @@ export function EmailVerificationBanner() {
   return (
     <aside
       aria-label="Email confirmation"
-      className="mt-2 rounded-lg border border-rule bg-white px-4 py-3 text-sm text-ink print:hidden"
+      className="mt-2 rounded-lg border border-rule bg-surface px-4 py-3 text-sm text-ink print:hidden"
     >
       <p>
         Please confirm your email address{" "}
@@ -36,7 +36,7 @@ export function EmailVerificationBanner() {
               onError: () => toast.error("Couldn't send the link. Please try again."),
             })
           }
-          className="inline-flex items-center gap-1 font-semibold text-brand-solid underline-offset-2 hover:underline disabled:opacity-70"
+          className="inline-flex items-center gap-1 font-semibold text-brand-solid-fg underline-offset-2 hover:underline disabled:opacity-70"
         >
           {sendLink.isPending && <Spinner className="size-3.5" />}
           {sendLink.isSuccess ? "Send the link again" : "Send confirmation link"}
