@@ -14,7 +14,7 @@ export function LoginScreen() {
   return (
     <AuthShell subtitle="Please sign in to your account">
       <LoginForm values={prefill} />
-      <p className="mt-6 text-center text-sm text-gray-500">
+      <p className="mt-6 text-sm text-label">
         New to Dental Lab? <AuthLink href="/signup">Create an account</AuthLink>
       </p>
       <DemoAccounts onPick={setPrefill} />

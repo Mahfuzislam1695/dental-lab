@@ -14,7 +14,7 @@ import { ReassignDialog } from "./reassign-dialog";
 import { RemakeDialog } from "./remake-dialog";
 
 const actionClass =
-  "border-primary/50 text-primary uppercase hover:border-primary hover:bg-primary/5 hover:text-primary";
+  "h-9 rounded-lg border-input px-3 text-sm font-medium text-ink hover:border-brand-solid-fg hover:bg-pale-button";
 
 type OpenDialog = "request" | "reassign" | "remake" | null;
 

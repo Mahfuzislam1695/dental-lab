@@ -6,7 +6,7 @@ export function SignupScreen() {
   return (
     <AuthShell subtitle="Create an account for your lab">
       <SignupForm />
-      <p className="mt-6 text-center text-sm text-gray-500">
+      <p className="mt-6 text-sm text-label">
         Already have an account? <AuthLink href="/login">Sign in</AuthLink>
       </p>
     </AuthShell>

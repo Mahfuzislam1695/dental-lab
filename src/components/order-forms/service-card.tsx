@@ -18,7 +18,7 @@ export function ServiceCard({ service, onRemove }: ServiceCardProps) {
   const target = formatToothLabel(service.teethName, numbering);
 
   return (
-    <li className="relative border border-service-border bg-service p-2">
+    <li className="relative rounded-xl border border-service-border bg-service p-4">
       <p className="w-3/4">
         {target} - <span className="text-brand-fg">{service.productName}</span>
       </p>

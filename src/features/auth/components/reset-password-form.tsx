@@ -71,7 +71,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         />
       </AuthField>
 
-      <div className="mt-10 flex items-center justify-center">
+      <div className="mt-8 grid">
         <GradientButton type="submit" loading={resetPassword.isPending}>
           Reset password
         </GradientButton>

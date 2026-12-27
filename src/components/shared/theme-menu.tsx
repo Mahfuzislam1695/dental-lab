@@ -49,7 +49,7 @@ export function ThemeMenu({ className }: ThemeMenuProps) {
       <DropdownMenuTrigger
         aria-label={`Theme: ${THEME_LABELS[preference]}`}
         className={cn(
-          "flex size-9 items-center justify-center rounded-lg bg-surface text-brand-fg transition-colors hover:bg-pale-button focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid-fg",
+          "flex size-9 items-center justify-center rounded-lg border border-rule bg-surface text-ink-soft transition-colors hover:bg-pale-button focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid-fg",
           className
         )}
       >

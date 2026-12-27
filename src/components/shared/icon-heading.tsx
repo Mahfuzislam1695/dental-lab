@@ -13,8 +13,8 @@ export function IconHeading({
   as?: "h2" | "h3" | "h4" | "div";
 }) {
   return (
-    <Tag className={cn("my-2 flex items-center gap-2 font-semibold", className)}>
-      <CircleCheck aria-hidden className="size-6 shrink-0 text-hint" />
+    <Tag className={cn("my-2 flex items-center gap-2 text-lg font-semibold text-ink", className)}>
+      <CircleCheck aria-hidden className="size-5 shrink-0 text-azure-icon" />
       <span>{children}</span>
     </Tag>
   );

@@ -49,14 +49,14 @@ export function NewsletterSignup() {
           placeholder="Your email"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? ERROR_ID : undefined}
-          className="min-w-0 flex-1 rounded-l-md bg-white px-3 py-2 text-gray-900 placeholder:text-gray-500"
+          className="min-w-0 flex-1 rounded-l-lg bg-white px-3 py-2 text-sm text-[#14282a] placeholder:text-[#5b6f71]"
           {...register("emailAddress")}
         />
         <button
           type="submit"
           disabled={subscribe.isPending}
           aria-busy={subscribe.isPending}
-          className="rounded-r-md border border-white px-4 py-2 font-medium hover:bg-white hover:text-[#6e44ff] disabled:cursor-not-allowed disabled:opacity-70"
+          className="rounded-r-lg bg-wax px-4 py-2 text-sm font-semibold text-[#2a1a00] hover:bg-[#f7bd62] disabled:cursor-not-allowed disabled:opacity-70"
         >
           Subscribe
         </button>
@@ -66,7 +66,7 @@ export function NewsletterSignup() {
           {error}
         </p>
       )}
-      <p className="mt-2 text-sm">
+      <p className="mt-2 text-sm text-nav-muted">
         You can{" "}
         <Link href="/unsubscribe" className="underline">
           unsubscribe

@@ -27,34 +27,42 @@ export function OrderCard({ order, showPatient, today }: OrderCardProps) {
   const first = order.serviceDetails.at(0);
 
   return (
-    <li className="rounded-lg shadow-order-card">
+    <li className="rounded-xl border border-rule bg-surface shadow-order-card transition-[border-color,box-shadow,translate] hover:-translate-y-0.5 hover:border-brand-solid-fg/50 hover:shadow-paper-raised motion-reduce:hover:translate-y-0">
       <Link
         href={`/order/${order.orderId}`}
-        className="block h-full rounded-lg p-4 focus-visible:outline-2 focus-visible:outline-ring"
+        className="flex h-full flex-col gap-3 rounded-xl p-4 text-left focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <div className="flex items-center gap-2">
-          {first && <ServiceIcon service={first.serviceName} />}
-          <div className="min-w-0 text-left text-sm font-bold">
-            <p className="wrap-break-word">{getProductSummary(order)}</p>
-            <p>#{order.orderId}</p>
-          </div>
-        </div>
-        <p className="mt-2 flex items-center gap-2 text-ink-soft">
-          <CalendarClock aria-hidden className="size-4 shrink-0 text-[#868686]" />
-          <span className="sr-only">Due date</span>
-          {formatDateKey(order.dueDate)}
-        </p>
-        {showPatient && (
-          <p className="flex items-center gap-2 text-ink-soft">
-            <User aria-hidden className="size-4 shrink-0 text-[#868686]" />
-            <span className="sr-only">Patient</span>
-            <span className="min-w-0 truncate">{getPatientName(order)}</span>
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-mono text-xs font-medium tracking-wider text-label">
+            #{order.orderId}
           </p>
-        )}
-        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-left">
           <OrderStatusBadge status={order.status} />
-          {order.priority === "rush" && <RushBadge />}
-          {isOverdue(order, today) && <OverdueBadge />}
+        </div>
+        <div className="flex items-center gap-3">
+          {first && <ServiceIcon service={first.serviceName} className="size-12" />}
+          <p className="min-w-0 font-heading text-lg leading-6 font-semibold wrap-break-word text-ink">
+            {getProductSummary(order)}
+          </p>
+        </div>
+        <div className="mt-auto flex items-end justify-between gap-2 border-t border-rule pt-3">
+          <div className="flex min-w-0 flex-col gap-1 text-sm text-ink-soft">
+            <p className="flex items-center gap-2">
+              <CalendarClock aria-hidden className="size-4 shrink-0 text-hint" />
+              <span className="sr-only">Due date</span>
+              {formatDateKey(order.dueDate)}
+            </p>
+            {showPatient && (
+              <p className="flex items-center gap-2">
+                <User aria-hidden className="size-4 shrink-0 text-hint" />
+                <span className="sr-only">Patient</span>
+                <span className="min-w-0 truncate">{getPatientName(order)}</span>
+              </p>
+            )}
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            {order.priority === "rush" && <RushBadge />}
+            {isOverdue(order, today) && <OverdueBadge />}
+          </div>
         </div>
       </Link>
     </li>

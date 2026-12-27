@@ -69,8 +69,6 @@ export interface ProcessStep {
   number: string;
   title: string;
   description: string;
-  /** Background of the numbered badge. */
-  badgeClassName: string;
 }
 
 export const PROCESS_STEPS: readonly ProcessStep[] = [
@@ -79,21 +77,18 @@ export const PROCESS_STEPS: readonly ProcessStep[] = [
     title: "Place the order",
     description:
       "The client lab fills in a digital prescription, attaches files and 3D scans, and pays by card.",
-    badgeClassName: "bg-[#B45309]",
   },
   {
     number: "02",
     title: "The lab does the work",
     description:
       "A service lab with free capacity receives the order. Both labs chat on it and follow every status change.",
-    badgeClassName: "bg-[#0E7490]",
   },
   {
     number: "03",
     title: "Receive and accept",
     description:
       "The service lab delivers with tracking. The client lab accepts the work and the order is completed.",
-    badgeClassName: "bg-[#8000FF]",
   },
 ];
 
@@ -133,7 +128,6 @@ export interface Feature {
   title: string;
   description: string;
   icon: LucideIcon;
-  iconClassName: string;
 }
 
 export const FEATURES: readonly Feature[] = [
@@ -142,42 +136,36 @@ export const FEATURES: readonly Feature[] = [
     description:
       "Pick the teeth on a chart, choose the service and add shade and implant details, a due date and a rush option.",
     icon: ClipboardList,
-    iconClassName: "text-yellow-500",
   },
   {
     title: "Files and 3D scans",
     description:
       "Attach files to an order. STL, PLY and OBJ scans open in a 3D viewer in the browser.",
     icon: Box,
-    iconClassName: "text-blue-500",
   },
   {
     title: "Card payments and payouts",
     description:
       "Client labs pay for their orders by card. Service labs are paid out for the work they do.",
     icon: CreditCard,
-    iconClassName: "text-green-500",
   },
   {
     title: "Chat on every order",
     description:
       "Each order has its own conversation between the client lab and the service lab, so questions stay with the case.",
     icon: MessagesSquare,
-    iconClassName: "text-pink-500",
   },
   {
     title: "Status and activity log",
     description:
       "Follow an order from Assigned to Completed. The activity log keeps every change and notifications tell you about it.",
     icon: ListChecks,
-    iconClassName: "text-red-500",
   },
   {
     title: "Delivery with tracking",
     description:
       "Service labs hand over finished work with tracking details, so the client lab knows it is on the way.",
     icon: Truck,
-    iconClassName: "text-purple-500",
   },
 ];
 

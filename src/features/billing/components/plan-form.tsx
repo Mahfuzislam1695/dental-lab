@@ -54,7 +54,7 @@ export function PlanForm({ plan, currency }: { plan: Plan; currency: string }) {
       onSubmit={handleSubmit(onSubmit)}
       noValidate
       aria-label={`${plan.name} plan`}
-      className="flex flex-col rounded-xl border border-rule bg-surface pr-6 pb-6"
+      className="flex flex-col rounded-xl border border-rule bg-surface px-6 pb-6"
     >
       <FormField label="Name*" htmlFor={id("name")} error={errors.name?.message}>
         <UnderlineInput {...fieldA11y(id("name"), errors.name?.message)} {...register("name")} />
@@ -101,11 +101,7 @@ export function PlanForm({ plan, currency }: { plan: Plan; currency: string }) {
           {...register("ordersPerMonth")}
         />
       </FormField>
-      <div
-        role="group"
-        aria-labelledby={id("unlocks")}
-        className="pt-6 pl-6 text-left text-sm text-ink"
-      >
+      <div role="group" aria-labelledby={id("unlocks")} className="pt-5 text-left text-sm text-ink">
         <p id={id("unlocks")} className="mb-2 text-base text-label">
           Unlocks
         </p>
@@ -132,7 +128,7 @@ export function PlanForm({ plan, currency }: { plan: Plan; currency: string }) {
           {...register("features")}
         />
       </FormField>
-      <div className="mt-6 pl-6">
+      <div className="mt-6">
         <SolidButton type="submit" loading={updatePlan.isPending} disabled={!isDirty}>
           Save {plan.name}
         </SolidButton>

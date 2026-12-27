@@ -14,7 +14,12 @@ const CHIPS: Record<OrderStatus, { label: string; className: string }> = {
 export function OrderStatusChip({ status }: { status: OrderStatus }) {
   const { label, className } = CHIPS[status];
   return (
-    <span className={cn("rounded px-3 py-1 whitespace-nowrap text-white", className)}>
+    <span
+      className={cn(
+        "inline-flex h-7 items-center rounded-full px-3 font-mono text-xs font-medium tracking-wider whitespace-nowrap text-white uppercase",
+        className
+      )}
+    >
       <span className="sr-only">Status: </span>
       {label}
     </span>

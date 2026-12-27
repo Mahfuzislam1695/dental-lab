@@ -4,39 +4,50 @@ import { useState } from "react";
 
 import { ThemeMenu } from "@/components/shared/theme-menu";
 import { EmailVerificationBanner } from "@/features/auth/components/email-verification-banner";
+import { useCurrentUser } from "@/features/auth/session-context";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
+import { ROLE_LABELS } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 import { Sidebar } from "./sidebar";
 import { useIsCompact } from "./use-is-compact";
 
 /**
- * Page frame for the signed-in area: fixed sidebar, a slim top bar and the
- * routed content. Sidebar and top bar are left out when a page is printed.
+ * Page frame for the signed-in area: fixed sidebar, a top bar that stays in
+ * view and names the role, and the routed content. Sidebar and top bar are left out when a page is printed.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const user = useCurrentUser();
   const isCompact = useIsCompact();
   const [expanded, setExpanded] = useState(true);
   const collapsed = isCompact || !expanded;
 
   return (
-    <div className="flex min-h-screen bg-app print:block print:min-h-0 print:bg-transparent">
+    <div className="min-h-screen bg-app print:min-h-0 print:bg-transparent">
       <Sidebar
         collapsed={collapsed}
         onToggle={isCompact ? undefined : () => setExpanded((value) => !value)}
       />
       <div
         className={cn(
-          "flex min-h-[calc(100vh-0.1rem)] w-full min-w-0 flex-col px-4 pt-2 pb-4 transition-[padding] print:block print:min-h-0 print:p-0 print:pl-0",
-          collapsed ? "pl-24" : "pl-60"
+          "flex min-h-screen min-w-0 flex-col transition-[padding] print:block print:min-h-0 print:pl-0",
+          collapsed ? "pl-18" : "pl-60"
         )}
       >
-        <header className="flex h-9 shrink-0 items-center justify-end gap-2 print:hidden">
-          <ThemeMenu />
-          <NotificationBell />
+        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-rule bg-app/85 px-6 backdrop-blur-md print:hidden">
+          <p className="flex min-w-0 items-center gap-2 font-mono text-xs tracking-wider text-label uppercase">
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-wax" />
+            <span className="truncate">{ROLE_LABELS[user.userRole]}</span>
+          </p>
+          <div className="flex items-center gap-2">
+            <ThemeMenu />
+            <NotificationBell />
+          </div>
         </header>
-        <EmailVerificationBanner />
-        <main className="min-w-0 flex-1">{children}</main>
+        <div className="flex min-w-0 flex-1 flex-col px-6 pt-2 pb-8 print:block print:p-0">
+          <EmailVerificationBanner />
+          <main className="min-w-0 flex-1">{children}</main>
+        </div>
       </div>
     </div>
   );

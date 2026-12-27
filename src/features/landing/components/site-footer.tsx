@@ -7,7 +7,7 @@ import { FOOTER_LINK_GROUPS, SOCIAL_LINKS, SUPPORT_EMAIL } from "../content";
 import { FooterLinkList } from "./footer-link-list";
 import { NewsletterSignup } from "./newsletter-signup";
 
-const headingClass = "text-sm font-semibold tracking-wider uppercase";
+const headingClass = "font-mono text-xs font-medium tracking-widest text-nav-muted uppercase";
 
 interface SiteFooterProps {
   /** False on the other public pages, where section links have to lead to the landing page. */
@@ -25,8 +25,8 @@ export function SiteFooter({ onLandingPage = true }: SiteFooterProps) {
       }));
 
   return (
-    <footer className="bg-linear-to-r from-[#642866] to-[#6e44ff] text-white">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <footer className="border-t border-white/10 bg-sidebar text-white">
+      <div className="mx-auto max-w-6xl px-6 py-16">
         <div className="xl:grid xl:grid-cols-4 xl:gap-8">
           <div className="xl:col-span-1">
             <h2 className={headingClass}>Subscribe to our newsletter for product updates</h2>
@@ -39,16 +39,16 @@ export function SiteFooter({ onLandingPage = true }: SiteFooterProps) {
           </div>
           <div className="mt-12 xl:col-span-1 xl:mt-0">
             <h2 className={headingClass}>{siteConfig.name}</h2>
-            <p className="mt-4">{siteConfig.description}</p>
+            <p className="mt-4 text-sm text-nav-muted">{siteConfig.description}</p>
             {SUPPORT_EMAIL && (
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="mt-4 flex hover:underline">
-                <Mail aria-hidden className="size-6 shrink-0" />
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="mt-4 flex text-sm hover:underline">
+                <Mail aria-hidden className="size-5 shrink-0 text-wax" />
                 <span className="ml-3 break-all">{SUPPORT_EMAIL}</span>
               </a>
             )}
           </div>
         </div>
-        <div className="mt-8 border-t border-white pt-8 md:flex md:items-center md:justify-between">
+        <div className="mt-12 border-t border-white/10 pt-8 md:flex md:items-center md:justify-between">
           {SOCIAL_LINKS.length > 0 && (
             <ul className="flex space-x-6 max-md:mb-8 md:order-2">
               {SOCIAL_LINKS.map(({ label, href, icon: Icon }) => (
@@ -58,7 +58,7 @@ export function SiteFooter({ onLandingPage = true }: SiteFooterProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="text-white hover:text-gray-400"
+                    className="text-nav-muted hover:text-white"
                   >
                     <Icon className="size-6" />
                   </a>
@@ -67,10 +67,10 @@ export function SiteFooter({ onLandingPage = true }: SiteFooterProps) {
             </ul>
           )}
           <div className="flex flex-wrap items-center gap-4 md:order-1">
-            <p className="text-base leading-6 text-white">
+            <p className="font-mono text-xs tracking-wider text-nav-muted uppercase">
               © {siteConfig.name}. All rights reserved.
             </p>
-            <ThemeMenu className="border border-white/60 bg-transparent text-white hover:bg-white/15 focus-visible:outline-white" />
+            <ThemeMenu className="border-white/30 bg-transparent text-white hover:bg-white/15 focus-visible:outline-white" />
           </div>
         </div>
       </div>

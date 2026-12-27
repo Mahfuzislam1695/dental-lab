@@ -19,8 +19,8 @@ interface OrdersHeadingProps {
 }
 
 const VIEWS = [
-  { view: "grid", label: "Grid view", icon: LayoutGrid, shape: "rounded-l-lg" },
-  { view: "list", label: "List view", icon: List, shape: "rounded-r-lg" },
+  { view: "grid", label: "Grid view", icon: LayoutGrid, shape: "" },
+  { view: "list", label: "List view", icon: List, shape: "border-l border-input" },
 ] as const;
 
 /** "Orders" title with the CSV export, the Add Order link and the grid / list switch. */
@@ -32,9 +32,9 @@ export function OrdersHeading({
   exportLocked = false,
 }: OrdersHeadingProps) {
   return (
-    <div className="mb-4 flex justify-between gap-2 text-left max-md:flex-col">
-      <h1 className="text-base font-bold">Orders</h1>
-      <div className="flex flex-wrap gap-4">
+    <div className="mb-5 flex items-center justify-between gap-3 text-left max-md:flex-col max-md:items-start">
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">Orders</h1>
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           disabled={!exportLocked && !onExport}
@@ -46,7 +46,7 @@ export function OrdersHeading({
                   })
               : onExport
           }
-          className="flex items-center gap-1 rounded-lg border border-add-order px-3 py-1 text-add-order dark:border-brand-fg dark:text-brand-fg transition-colors hover:bg-pale-button focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-9 items-center gap-1.5 rounded-lg border border-input bg-surface px-3 text-sm font-medium text-ink transition-colors hover:border-brand-solid-fg hover:bg-pale-button focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
         >
           {exportLocked ? (
             <Lock aria-hidden className="size-4" />
@@ -58,13 +58,17 @@ export function OrdersHeading({
         {canAddOrder && (
           <Link
             href="/orders/add"
-            className="flex items-center gap-1 rounded-lg bg-add-order px-4 py-1 text-white transition-opacity hover:opacity-90"
+            className="flex h-9 items-center gap-1.5 rounded-lg bg-brand-solid pr-4 pl-3 text-sm font-semibold text-white shadow-paper transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid-fg"
           >
-            <Plus aria-hidden className="size-6" />
+            <Plus aria-hidden className="size-4" />
             Add Order
           </Link>
         )}
-        <div role="group" aria-label="Order layout" className="flex">
+        <div
+          role="group"
+          aria-label="Order layout"
+          className="flex h-9 overflow-hidden rounded-lg border border-input bg-surface"
+        >
           {VIEWS.map(({ view: option, label, icon: Icon, shape }) => (
             <button
               key={option}
@@ -73,9 +77,11 @@ export function OrdersHeading({
               aria-pressed={view === option}
               onClick={() => onViewChange(option)}
               className={cn(
-                "flex items-center justify-center px-2 py-0.5 text-white transition-colors",
+                "flex w-9 items-center justify-center transition-colors",
                 shape,
-                view === option ? "bg-azure" : "bg-toggle"
+                view === option
+                  ? "bg-brand-solid text-white"
+                  : "text-label hover:bg-pale-button hover:text-ink"
               )}
             >
               <Icon className="size-5" />

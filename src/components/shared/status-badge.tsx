@@ -22,7 +22,7 @@ export function OrderStatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex h-6 max-w-28 items-center justify-center rounded-lg px-4 py-1 text-[13px] whitespace-nowrap text-white",
+        "inline-flex h-6 max-w-28 items-center justify-center rounded-full px-2.5 font-mono text-[11px] font-medium tracking-wider whitespace-nowrap text-white uppercase",
         ORDER_STATUS_CLASS[status],
         className
       )}
@@ -38,7 +38,7 @@ export function AccountStatusBadge({ status }: { status: AccountStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex h-6 max-w-20 items-center justify-center rounded-2xl px-2 py-1 text-sm whitespace-nowrap",
+        "inline-flex h-6 max-w-20 items-center justify-center rounded-full px-2.5 text-xs font-medium whitespace-nowrap",
         active ? "bg-active-bg text-active" : "bg-inactive-bg text-inactive"
       )}
     >

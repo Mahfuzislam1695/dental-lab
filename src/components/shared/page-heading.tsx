@@ -6,8 +6,8 @@ interface PageHeadingProps {
 
 export function PageHeading({ title, action }: PageHeadingProps) {
   return (
-    <div className="mb-1 flex justify-between gap-2 text-left max-md:flex-col">
-      <h1 className="text-base font-bold">{title}</h1>
+    <div className="mb-2 flex items-center justify-between gap-3 text-left max-md:flex-col max-md:items-start">
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">{title}</h1>
       {action}
     </div>
   );

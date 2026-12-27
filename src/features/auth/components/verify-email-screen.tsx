@@ -11,7 +11,7 @@ export function VerifyEmailScreen() {
       <Suspense fallback={<TokenFallback />}>
         <VerifyEmailPanel />
       </Suspense>
-      <p className="mt-6 text-center text-sm text-gray-500">
+      <p className="mt-6 text-sm text-label">
         <AuthLink href="/login">Back to sign in</AuthLink>
       </p>
     </AuthShell>

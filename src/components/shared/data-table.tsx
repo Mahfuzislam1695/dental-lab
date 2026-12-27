@@ -96,11 +96,11 @@ export function DataTable<TData extends RowData>({
   };
 
   return (
-    <div className="rounded bg-surface shadow-paper">
+    <div className="overflow-hidden rounded-xl border border-rule bg-surface">
       <Table aria-label={label} className="min-w-162.5 text-sm">
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id} className="hover:bg-transparent">
+            <TableRow key={headerGroup.id} className="bg-tile hover:bg-tile">
               {headerGroup.headers.map((header) => {
                 const sorted = header.column.getIsSorted();
                 return (
@@ -109,13 +109,13 @@ export function DataTable<TData extends RowData>({
                     aria-sort={
                       sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined
                     }
-                    className="h-auto px-4 py-2 font-semibold text-ink"
+                    className="h-auto px-4 py-2.5 text-xs font-semibold tracking-wider text-label uppercase"
                   >
                     {header.isPlaceholder ? null : header.column.getCanSort() ? (
                       <button
                         type="button"
                         onClick={header.column.getToggleSortingHandler()}
-                        className="inline-flex items-center gap-1 font-semibold"
+                        className="inline-flex items-center gap-1 font-semibold tracking-wider uppercase hover:text-ink"
                       >
                         <table.FlexRender header={header} />
                         <ArrowUpDown aria-hidden className="size-3.5" />
@@ -134,7 +134,7 @@ export function DataTable<TData extends RowData>({
             rows.map((row) => (
               <TableRow key={row.id}>
                 {row.getAllCells().map((cell) => (
-                  <TableCell key={cell.id} className="px-4 py-1.25">
+                  <TableCell key={cell.id} className="px-4 py-2.5">
                     <table.FlexRender cell={cell} />
                   </TableCell>
                 ))}
@@ -153,8 +153,8 @@ export function DataTable<TData extends RowData>({
         </TableBody>
       </Table>
 
-      <div className="flex items-center justify-between p-2 print:hidden">
-        <label className="flex items-center gap-1 text-sm">
+      <div className="flex items-center justify-between border-t border-rule px-4 py-2 print:hidden">
+        <label className="flex items-center gap-2 text-sm text-label">
           Go to Page:
           <input
             type="number"
@@ -162,7 +162,7 @@ export function DataTable<TData extends RowData>({
             max={pageCount}
             value={pageNumber}
             onChange={(event) => goToPage(Number(event.target.value) || 1)}
-            className="w-12 rounded border border-input px-1 py-0.5"
+            className="w-12 rounded-md border border-input bg-surface px-1.5 py-0.5 text-ink tabular-nums"
           />
         </label>
         <div className="flex items-center">
@@ -184,7 +184,7 @@ export function DataTable<TData extends RowData>({
           >
             <ChevronLeft className="size-5" />
           </button>
-          <span aria-live="polite" className="mx-1.5 text-action-hover">
+          <span aria-live="polite" className="mx-2 font-mono text-sm font-medium text-ink">
             <span className="sr-only">Page </span>
             {pageNumber}
           </span>

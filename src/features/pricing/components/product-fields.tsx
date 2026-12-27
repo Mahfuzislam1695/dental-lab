@@ -92,7 +92,7 @@ export function ProductFields() {
             {...register("turnaroundDays")}
           />
         </FormField>
-        <div className="pt-6 pl-6 text-left">
+        <div className="pt-5 text-left">
           <label className="flex w-fit cursor-pointer items-center gap-2 text-base text-ink">
             <input
               type="checkbox"

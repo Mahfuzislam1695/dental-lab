@@ -152,7 +152,7 @@ export function SignupForm() {
 
         <TermsCheckbox registration={register("acceptTerms")} error={errors.acceptTerms?.message} />
 
-        <div className="mt-10 flex items-center justify-center">
+        <div className="mt-8 grid">
           <GradientButton type="submit" loading={signup.isPending}>
             Create account
           </GradientButton>

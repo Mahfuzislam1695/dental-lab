@@ -17,7 +17,7 @@ interface AuthFieldProps {
 export function AuthField({ label, htmlFor, error, className, children }: AuthFieldProps) {
   return (
     <div className={cn("mt-6", className)}>
-      <label htmlFor={htmlFor} className="ml-3 text-sm font-bold tracking-wide text-gray-700">
+      <label htmlFor={htmlFor} className="text-sm font-medium text-ink-soft">
         {label}
       </label>
       {children}
