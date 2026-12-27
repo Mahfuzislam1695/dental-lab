@@ -3,6 +3,7 @@
 import { Eye } from "lucide-react";
 
 import { createColumns, DataTable } from "@/components/shared/data-table";
+import { PersonCell } from "@/components/shared/person-cell";
 import { TableActionLink } from "@/components/shared/table-action";
 import type { Dentist } from "@/types/dentist";
 
@@ -12,7 +13,10 @@ const column = createColumns<Dentist>();
 const orDash = (value: string): string => value || "—";
 
 const columns = column.columns([
-  column.accessor("name", { header: "Name" }),
+  column.accessor("name", {
+    header: "Name",
+    cell: ({ getValue }) => <PersonCell name={getValue()} />,
+  }),
   column.accessor("clinicName", {
     header: "Clinic",
     cell: ({ getValue }) => orDash(getValue()),
@@ -47,7 +51,8 @@ export function DentistTable({ dentists }: { dentists: Dentist[] }) {
       label="Dentists"
       columns={columns}
       data={dentists}
-      emptyMessage="No dentists found."
+      emptyMessage="No dentists match your search."
+      getRowHref={(dentist) => `/dentists/${dentist._id}`}
     />
   );
 }

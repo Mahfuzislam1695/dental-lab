@@ -29,7 +29,12 @@ export function AnalyticsPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeading title="Analytics" />
+      <div className="mt-4 [&>div]:mb-0">
+        <PageHeading
+          title="Analytics"
+          description="How orders, turnaround and amounts have developed."
+        />
+      </div>
       {isPending ? (
         <PageCard className="mt-0 min-h-0">
           <LoadingState label="Loading analytics" />

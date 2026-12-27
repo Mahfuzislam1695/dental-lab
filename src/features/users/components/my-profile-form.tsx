@@ -67,10 +67,10 @@ export function MyProfileForm() {
         </FormColumns>
         <FormActions className="md:w-1/2">
           <SolidButton type="submit" loading={updateProfile.isPending}>
-            Update Lab
+            Save profile
           </SolidButton>
-          <Link href="/me/password" className={solidButtonClass()}>
-            Reset Password
+          <Link href="/me/password" className={solidButtonClass("outline")}>
+            Change password
           </Link>
         </FormActions>
       </form>

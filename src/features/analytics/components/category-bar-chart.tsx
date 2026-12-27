@@ -26,8 +26,6 @@ export interface ChartDatum {
   /** Full name for the tooltip and the table; defaults to `label`. */
   name?: string;
   value: number;
-  /** CSS colour of the bar; defaults to the brand colour. */
-  color?: string;
 }
 
 interface CategoryBarChartProps {
@@ -46,7 +44,7 @@ interface CategoryBarChartProps {
   formatTick?: (value: number) => string;
 }
 
-const SERIES_COLOR = "var(--color-brand)";
+const SERIES_COLOR = "var(--color-chart-series)";
 const GRID_COLOR = "var(--color-grid-line)";
 const VALUE_COLOR = "var(--color-ink)";
 const TICK = { fill: "var(--muted-foreground)", fontSize: 12 };
@@ -55,6 +53,8 @@ const CURSOR = { fill: "var(--color-app)" };
 
 const MAX_BAR_SIZE = 24;
 const COLUMNS_HEIGHT = 260;
+/** Columns carry their value on top only while there are few of them. */
+const MAX_LABELLED_COLUMNS = 6;
 const BAR_ROW_HEIGHT = 40;
 const CATEGORY_AXIS_WIDTH = 120;
 const MAX_TICK_CHARS = 16;
@@ -79,11 +79,7 @@ export function CategoryBarChart({
   const tickLabel = (key: string) => truncate(byKey.get(key)?.label ?? key);
 
   const renderBar = (props: BarShapeProps) => (
-    <Rectangle
-      {...props}
-      fill={data[props.originalDataIndex]?.color ?? SERIES_COLOR}
-      fillOpacity={props.isActive ? 0.8 : 1}
-    />
+    <Rectangle {...props} fill={SERIES_COLOR} fillOpacity={props.isActive ? 0.8 : 1} />
   );
 
   const renderTooltip = ({ active, label }: TooltipContentProps) => {
@@ -94,7 +90,7 @@ export function CategoryBarChart({
         title={datum.name ?? datum.label}
         value={formatValue(datum.value)}
         seriesName={valueHeading}
-        color={datum.color ?? SERIES_COLOR}
+        color={SERIES_COLOR}
       />
     );
   };
@@ -107,7 +103,7 @@ export function CategoryBarChart({
           data={data}
           aria-label={summary}
           style={{ width: "100%", height: COLUMNS_HEIGHT }}
-          margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+          margin={{ top: 20, right: 8, bottom: 0, left: 0 }}
         >
           <CartesianGrid vertical={false} stroke={GRID_COLOR} />
           <XAxis
@@ -134,7 +130,19 @@ export function CategoryBarChart({
             radius={[4, 4, 0, 0]}
             shape={renderBar}
             activeBar={renderBar}
-          />
+          >
+            {data.length <= MAX_LABELLED_COLUMNS && (
+              <LabelList
+                dataKey="value"
+                position="top"
+                formatter={(value) =>
+                  typeof value === "number" && value > 0 ? formatTick(value) : ""
+                }
+                fill={VALUE_COLOR}
+                fontSize={12}
+              />
+            )}
+          </Bar>
         </BarChart>
       ) : (
         <BarChart

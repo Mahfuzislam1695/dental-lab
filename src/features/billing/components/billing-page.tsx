@@ -3,6 +3,7 @@
 import { PageCard } from "@/components/shared/page-card";
 import { PageHeading } from "@/components/shared/page-heading";
 import { ErrorState, LoadingState } from "@/components/shared/states";
+import { formatMoney } from "@/lib/format";
 import { useSettingsQuery } from "@/features/settings/queries";
 
 import { useBillingQuery } from "../queries";
@@ -19,32 +20,47 @@ export function BillingPage() {
   const billing = useBillingQuery();
   const settings = useSettingsQuery();
 
+  const heading = (
+    <div className="mt-4 [&>div]:mb-0">
+      <PageHeading
+        title="Billing"
+        description="Your plan, what it allows, the card it is charged to and past invoices."
+      />
+    </div>
+  );
+
   if (billing.isPending || settings.isPending) {
     return (
-      <PageCard>
-        <PageHeading title="Billing" />
-        <LoadingState label="Loading billing" />
-      </PageCard>
+      <div className="flex flex-col gap-4">
+        {heading}
+        <PageCard className="mt-0 min-h-0">
+          <LoadingState label="Loading billing" />
+        </PageCard>
+      </div>
     );
   }
   if (billing.isError || settings.isError) {
     return (
-      <PageCard>
-        <PageHeading title="Billing" />
-        <ErrorState />
-      </PageCard>
+      <div className="flex flex-col gap-4">
+        {heading}
+        <PageCard className="mt-0 min-h-0">
+          <ErrorState />
+        </PageCard>
+      </div>
     );
   }
 
   const overview = billing.data;
   const { currency } = settings.data;
+  const { invoices } = overview;
+  const totalPaid = invoices.reduce((sum, invoice) => sum + invoice.amount, 0);
 
   return (
-    <PageCard>
-      <PageHeading title="Billing" />
+    <div className="flex flex-col gap-4">
+      {heading}
       <PastDueNotice subscription={overview.subscription} />
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <CurrentPlanCard overview={overview} currency={currency} />
+      <CurrentPlanCard overview={overview} currency={currency} />
+      <div className="grid gap-4 lg:grid-cols-2">
         <UsageCard
           plan={overview.plan}
           seatsUsed={overview.seatsUsed}
@@ -52,16 +68,24 @@ export function BillingPage() {
         />
         <PaymentMethodCard overview={overview} />
       </div>
-      <BillingSection title="Plans">
+      <BillingSection title="Plans" card aside="Switch at any time. Your orders and data stay.">
         <PlanList
           currentPlanId={overview.plan.id}
           currency={currency}
           paymentMethod={overview.paymentMethod}
         />
       </BillingSection>
-      <BillingSection title="Invoices">
-        <InvoiceTable invoices={overview.invoices} />
+      <BillingSection
+        title="Invoices"
+        card
+        aside={
+          invoices.length > 0
+            ? `${invoices.length} ${invoices.length === 1 ? "invoice" : "invoices"} · ${formatMoney(totalPaid, currency)} paid`
+            : undefined
+        }
+      >
+        <InvoiceTable invoices={invoices} />
       </BillingSection>
-    </PageCard>
+    </div>
   );
 }

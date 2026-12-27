@@ -1,39 +1,54 @@
 "use client";
 
-import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { PageHeading } from "@/components/shared/page-heading";
+import { FileText } from "lucide-react";
+
+import { RecordCard, RecordHeader, RecordPage } from "@/components/shared/record-page";
 import { ErrorState, LoadingState } from "@/components/shared/states";
+import { formatDate } from "@/lib/format";
+import { ROLE_LABELS } from "@/lib/roles";
 
 import { useSpecificationQuery } from "../queries";
 import { UpdateSpecificationForm } from "./update-specification-form";
 
-/**
- * Edit screen for one specification. Unlike the other screens it has no white
- * card: the previous app renders it straight on the page background.
- */
+/** Page of one specification: who wrote it and when, and the edit form. */
 export function SpecificationDetailsPage({ specificationId }: { specificationId: string }) {
   const { data: specification, isPending, isError } = useSpecificationQuery(specificationId);
 
   return (
-    <section>
-      <PageHeading title="Manage Lab Specification" />
-      <Breadcrumbs
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Manage Specification", href: "/lab-specification" },
-          { label: "Details specification" },
-        ]}
-      />
+    <RecordPage
+      crumbs={[
+        { label: "Home", href: "/" },
+        { label: "Manage Specification", href: "/lab-specification" },
+        { label: "Details specification" },
+      ]}
+    >
       {isPending ? (
-        <LoadingState label="Loading specification" />
+        <RecordCard>
+          <LoadingState label="Loading specification" />
+        </RecordCard>
       ) : isError ? (
-        <ErrorState
-          title="Specification not found"
-          description="This specification does not exist any more."
-        />
+        <RecordCard>
+          <ErrorState
+            title="Specification not found"
+            description="This specification does not exist any more."
+          />
+        </RecordCard>
       ) : (
-        <UpdateSpecificationForm key={specification._id} specification={specification} />
+        <>
+          <RecordHeader
+            eyebrow="Lab specification"
+            title={specification.title}
+            icon={FileText}
+            facts={[
+              { label: "Written by", value: ROLE_LABELS[specification.userName] },
+              { label: "Added", value: formatDate(specification.createdAt) },
+            ]}
+          />
+          <RecordCard>
+            <UpdateSpecificationForm key={specification._id} specification={specification} />
+          </RecordCard>
+        </>
       )}
-    </section>
+    </RecordPage>
   );
 }

@@ -6,6 +6,7 @@ import {
   averageTurnaroundDays,
   countByStatus,
   countOpenOrders,
+  getMonthChange,
   onTimeRate,
   ordersPerMonth,
   revenuePerMonth,
@@ -212,5 +213,21 @@ describe("topServices", () => {
 
   it("is empty without services", () => {
     expect(topServices([order()])).toEqual([]);
+  });
+});
+
+describe("getMonthChange", () => {
+  const bucket = (name: string, value: number) => ({ key: name, label: name, name, value });
+
+  it("compares the latest month with the one before", () => {
+    expect(getMonthChange([bucket("Oct", 2), bucket("Nov", 4), bucket("Dec", 7)])).toEqual({
+      current: 7,
+      previous: 4,
+      previousName: "Nov",
+    });
+  });
+
+  it("needs two months", () => {
+    expect(getMonthChange([bucket("Dec", 7)])).toBeNull();
   });
 });

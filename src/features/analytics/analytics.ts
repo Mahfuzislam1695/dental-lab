@@ -8,6 +8,29 @@ const MS_PER_DAY = 86_400_000;
 /** How many months the monthly series cover, the current month included. */
 export const ANALYTICS_MONTHS = 6;
 
+/** Periods the monthly charts can cover, in months. */
+export const ANALYTICS_PERIODS = [3, 6, 12] as const;
+
+export type AnalyticsPeriod = (typeof ANALYTICS_PERIODS)[number];
+
+/** The latest month of a series against the month before it. */
+export interface MonthChange {
+  current: number;
+  previous: number;
+  /** Full name of the earlier month, e.g. `November 2026`. */
+  previousName: string;
+}
+
+/** Compares the last two months of a series; `null` when it has fewer than two. */
+export function getMonthChange(
+  series: readonly (MonthBucket & { value: number })[]
+): MonthChange | null {
+  const current = series.at(-1);
+  const previous = series.at(-2);
+  if (!current || !previous) return null;
+  return { current: current.value, previous: previous.value, previousName: previous.name };
+}
+
 /** One calendar month of a monthly series. */
 export interface MonthBucket {
   /** `yyyy-MM`, unique within a series. */

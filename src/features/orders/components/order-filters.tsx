@@ -1,7 +1,7 @@
 "use client";
 
 import { RadioFilter, type RadioFilterOption } from "@/components/shared/radio-filter";
-import { UnderlineInput } from "@/components/shared/underline-controls";
+import { SearchInput } from "@/components/shared/search-input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 import {
@@ -50,13 +50,11 @@ export function OrderFilters({
 
   return (
     <div className="mb-4 flex items-start justify-between gap-4 max-xl:flex-col">
-      <UnderlineInput
-        type="search"
-        aria-label={placeholder}
-        placeholder={placeholder}
+      <SearchInput
+        label={placeholder}
         value={search}
-        onChange={(event) => onSearchChange(event.target.value)}
-        className="w-72 shrink-0 max-xl:w-full"
+        onValueChange={onSearchChange}
+        className="shrink-0 max-xl:w-full"
       />
       <RadioFilter
         legend="Filter by status"

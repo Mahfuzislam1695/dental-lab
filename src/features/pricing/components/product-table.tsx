@@ -61,6 +61,7 @@ export function ProductTable({ products, currency }: ProductTableProps) {
       columns={columns}
       data={products}
       emptyMessage="No services found."
+      getRowHref={(product) => `/price/${product._id}`}
     />
   );
 }

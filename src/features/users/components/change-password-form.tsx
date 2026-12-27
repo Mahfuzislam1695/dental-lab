@@ -74,11 +74,14 @@ export function ChangePasswordForm({ temporary = false }: ChangePasswordFormProp
   };
 
   return (
-    // As in the previous app, the form sits straight on the page background, in
-    // its left half, and is only as wide as its content.
-    <div className="sm:w-1/2">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-fit">
-        <h1 className="text-left text-2xl font-semibold tracking-tight text-ink">Password Reset</h1>
+    <div className="mt-4 max-w-xl rounded-2xl border border-rule bg-surface p-6 text-left shadow-paper max-sm:p-4">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Password Reset</h1>
+        <p className="mt-1 text-sm text-label">
+          {temporary
+            ? "Replace the temporary password with one only you know."
+            : "Enter your current password, then the new one twice."}
+        </p>
         {/* Tells password managers which account these passwords belong to. */}
         <input
           type="text"
@@ -120,8 +123,8 @@ export function ChangePasswordForm({ temporary = false }: ChangePasswordFormProp
             Reset Password
           </SolidButton>
           {!temporary && (
-            <Link href="/me" className={solidButtonClass()}>
-              Update Lab
+            <Link href="/me" className={solidButtonClass("outline")}>
+              Back to profile
             </Link>
           )}
         </FormActions>

@@ -4,6 +4,7 @@ import { Eye } from "lucide-react";
 
 import { createColumns, DataTable } from "@/components/shared/data-table";
 import { InvitedBadge } from "@/components/shared/invited-badge";
+import { PersonCell } from "@/components/shared/person-cell";
 import { AccountStatusBadge } from "@/components/shared/status-badge";
 import { TableActionLink } from "@/components/shared/table-action";
 import { ResendInvitationButton } from "@/features/auth/components/resend-invitation-button";
@@ -19,8 +20,14 @@ const EMPLOYEE_ROLE_LABELS: Partial<Record<UserRole, string>> = {
 const column = createColumns<PublicUser>();
 
 const columns = column.columns([
-  column.accessor("userId", { header: "User Id" }),
-  column.accessor("firstName", { header: "User name" }),
+  column.accessor("firstName", {
+    header: "User name",
+    cell: ({ getValue }) => <PersonCell name={getValue()} />,
+  }),
+  column.accessor("userId", {
+    header: "User Id",
+    cell: ({ getValue }) => <span className="font-mono text-label">#{getValue()}</span>,
+  }),
   column.accessor((user) => EMPLOYEE_ROLE_LABELS[user.userRole] ?? "", {
     id: "userRole",
     header: "User role",
@@ -50,5 +57,13 @@ const columns = column.columns([
 ]);
 
 export function UserTable({ users }: { users: PublicUser[] }) {
-  return <DataTable label="Users" columns={columns} data={users} emptyMessage="No users found." />;
+  return (
+    <DataTable
+      label="Users"
+      columns={columns}
+      data={users}
+      emptyMessage="No users match your search or filter."
+      getRowHref={(user) => `/users/${user._id}`}
+    />
+  );
 }

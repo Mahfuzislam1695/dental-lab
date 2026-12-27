@@ -26,6 +26,14 @@ interface PlanListProps {
  */
 export function PlanList({ currentPlanId, currency, paymentMethod }: PlanListProps) {
   const { data: plans = [] } = usePlansQuery();
+  const currentPrice = plans.find((plan) => plan.id === currentPlanId)?.monthlyPrice;
+
+  const priceNote = (plan: Plan): string | undefined => {
+    if (currentPrice === undefined || plan.id === currentPlanId) return undefined;
+    const diff = plan.monthlyPrice - currentPrice;
+    if (diff === 0) return "Same price as your plan";
+    return `${formatMoney(Math.abs(diff), currency)} ${diff > 0 ? "more" : "less"} per month`;
+  };
   // The target outlives `open` so the dialog keeps its text while it closes.
   const [target, setTarget] = useState<Plan | null>(null);
   const [open, setOpen] = useState(false);
@@ -84,6 +92,8 @@ export function PlanList({ currentPlanId, currency, paymentMethod }: PlanListPro
               plan={plan}
               current={plan.id === currentPlanId}
               currency={currency}
+              priceNote={priceNote(plan)}
+              upgrade={currentPrice !== undefined && plan.monthlyPrice > currentPrice}
               onSwitch={() => startSwitch(plan)}
             />
           </li>

@@ -1,22 +1,28 @@
-import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { PageCard } from "@/components/shared/page-card";
-import { PageHeading } from "@/components/shared/page-heading";
+import { PackagePlus } from "lucide-react";
+
+import { RecordCard, RecordHeader, RecordPage } from "@/components/shared/record-page";
 
 import { AddProductForm } from "./add-product-form";
 
-/** "Add service": a new entry of the service catalogue. */
+/** "Add service" screen. */
 export function AddProductPage() {
   return (
-    <PageCard>
-      <PageHeading title="Services & Prices" />
-      <Breadcrumbs
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Services & Prices", href: "/price" },
-          { label: "Add service" },
-        ]}
+    <RecordPage
+      crumbs={[
+        { label: "Home", href: "/" },
+        { label: "Services & Prices", href: "/price" },
+        { label: "Add service" },
+      ]}
+    >
+      <RecordHeader
+        eyebrow="Services & Prices"
+        title="Add service"
+        description="An active service can be ordered by every client lab as soon as it is saved."
+        icon={PackagePlus}
       />
-      <AddProductForm />
-    </PageCard>
+      <RecordCard>
+        <AddProductForm />
+      </RecordCard>
+    </RecordPage>
   );
 }

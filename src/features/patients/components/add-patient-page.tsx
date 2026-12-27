@@ -1,22 +1,28 @@
-import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { PageCard } from "@/components/shared/page-card";
-import { PageHeading } from "@/components/shared/page-heading";
+import { UserRoundPlus } from "lucide-react";
+
+import { RecordCard, RecordHeader, RecordPage } from "@/components/shared/record-page";
 
 import { AddPatientForm } from "./add-patient-form";
 
 /** "Add new patient" screen. */
 export function AddPatientPage() {
   return (
-    <PageCard>
-      <PageHeading title="Patients" />
-      <Breadcrumbs
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Patients", href: "/patients" },
-          { label: "Add new patient" },
-        ]}
+    <RecordPage
+      crumbs={[
+        { label: "Home", href: "/" },
+        { label: "Patients", href: "/patients" },
+        { label: "Add new patient" },
+      ]}
+    >
+      <RecordHeader
+        eyebrow="Patients"
+        title="Add new patient"
+        description="Only a name is needed. Orders you place for the patient are collected on their page."
+        icon={UserRoundPlus}
       />
-      <AddPatientForm />
-    </PageCard>
+      <RecordCard>
+        <AddPatientForm />
+      </RecordCard>
+    </RecordPage>
   );
 }

@@ -6,7 +6,7 @@ import { AddLink } from "@/components/shared/add-link";
 import { PageCard } from "@/components/shared/page-card";
 import { PageHeading } from "@/components/shared/page-heading";
 import { ErrorState, LoadingState } from "@/components/shared/states";
-import { UnderlineInput } from "@/components/shared/underline-controls";
+import { SearchInput } from "@/components/shared/search-input";
 import { useSettingsQuery } from "@/features/settings/queries";
 import type { Product } from "@/types/product";
 
@@ -31,14 +31,7 @@ export function ProductsPage() {
         action={<AddLink href="/price/add">Add service</AddLink>}
       />
       <div className="mb-4">
-        <UnderlineInput
-          type="search"
-          aria-label="Search service name"
-          placeholder="Search service name"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          className="w-64 text-sm"
-        />
+        <SearchInput label="Search service name" value={search} onValueChange={setSearch} />
       </div>
       {products.isPending || settings.isPending ? (
         <LoadingState label="Loading services" />
